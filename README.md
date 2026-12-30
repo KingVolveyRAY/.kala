@@ -184,6 +184,35 @@ npm run build       # Prisma generate + Vite production build + Workbox Service 
 
 ---
 
+## Contributors
+
 <div align="center">
-  <sub>Dibuat oleh <strong>Muhammad Rayhan Ramadhan</strong> · <a href="https://kala-sigma-livid.vercel.app">kala-sigma-livid.vercel.app</a></sub>
+  <table>
+    <tr>
+      <td align="center">
+        <a href="https://github.com/KingVolveyRAY">
+          <img src="https://avatars.githubusercontent.com/u/186352284?v=4&s=160" width="96" height="96" alt="KingVolveyRAY" style="border-radius: 50%;" />
+          <br />
+          <sub><b>Muhammad Rayhan Ramadhan</b></sub>
+        </a>
+        <br />
+        <sub><a href="https://github.com/KingVolveyRAY">@KingVolveyRAY</a> · Creator &amp; Maintainer</sub>
+      </td>
+    </tr>
+  </table>
+
+  <p>
+    <a href="https://github.com/KingVolveyRAY/.kala/graphs/contributors">
+      <img src="https://img.shields.io/github/contributors/KingVolveyRAY/.kala?style=flat-square&color=4F46A5&labelColor=23213A" alt="GitHub Contributors" />
+    </a>
+    <a href="https://github.com/KingVolveyRAY/.kala/commits/main">
+      <img src="https://img.shields.io/github/last-commit/KingVolveyRAY/.kala?style=flat-square&color=2E7D4B&labelColor=23213A" alt="Last Commit" />
+    </a>
+  </p>
+</div>
+
+---
+
+<div align="center">
+  <sub>Dibuat oleh <strong>Muhammad Rayhan Ramadhan (<a href="https://github.com/KingVolveyRAY">@KingVolveyRAY</a>)</strong> · <a href="https://kala-sigma-livid.vercel.app">kala-sigma-livid.vercel.app</a></sub>
 </div>
