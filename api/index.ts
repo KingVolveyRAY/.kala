@@ -1,4 +1,4 @@
-import { app } from '../server/app';
+import { app } from '../server/app.js';
 
 export const GET = (request: Request) => app.fetch(request);
 export const POST = (request: Request) => app.fetch(request);

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import { metric } from '@vercel/functions';
-import { getPrisma } from './db';
+import { getPrisma } from './db.js';
 import {
   checkAuthRateLimit,
   clearSessionCookies,
@@ -10,15 +10,15 @@ import {
   issueSessionCookies,
   verifyCsrfOrigin,
   verifyPassword,
-} from './auth';
-import { applySyncMutations, pullSyncChanges } from './sync';
+} from './auth.js';
+import { applySyncMutations, pullSyncChanges } from './sync.js';
 import {
   loginSchema,
   pushSubscribeSchema,
   registerSchema,
   syncPushSchema,
   updateProfileSchema,
-} from '../shared/schemas';
+} from '../shared/schemas.js';
 
 const DEFAULT_CATEGORIES = [
   { name: 'Makanan', type: 'expense', icon: 'utensils' },

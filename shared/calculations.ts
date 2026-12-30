@@ -8,7 +8,7 @@ import type {
   ReadingLogRecord,
   TransactionRecord,
   WorkoutRecord,
-} from './schemas';
+} from './schemas.js';
 
 /**
  * Format integer Rupiah strictly per PRD: Rp45.000 (no space, dot thousand separator)

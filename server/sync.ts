@@ -15,7 +15,7 @@ import {
   workoutSchema,
   type SyncMutation,
   type SyncPullPayload,
-} from '../shared/schemas';
+} from '../shared/schemas.js';
 
 function toIso(d: Date | null | undefined): string | null {
   return d ? d.toISOString() : null;
