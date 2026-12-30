@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { KalMascot } from '@/components/KalMascot';
 import { api } from '@/lib/api';
 import { enterAccountMode, switchToPreviewMode } from '@/lib/sync-engine';
 
-export default function MasukPage() {
+const KalMascot3D = lazy(() =>
+  import('@/components/KalMascot3D').then((m) => ({ default: m.KalMascot3D }))
+);
+
+export default function MasukPage({ isDark = false }: { isDark?: boolean }) {
   const navigate = useNavigate();
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -29,7 +33,6 @@ export default function MasukPage() {
             })
           : await api.login({ email: email.trim(), password });
 
-      // PRD 6.1: Preview sample data is wiped cleanly before syncing the real account
       await enterAccountMode(res.user);
       navigate('/', { replace: true });
     } catch (err) {
@@ -48,18 +51,20 @@ export default function MasukPage() {
   return (
     <div className="min-h-[calc(100dvh-8rem)] flex items-center justify-center py-6">
       <div className="kala-card w-full max-w-md p-6 sm:p-7 space-y-5">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col items-center text-center gap-2">
           <div
-            className="w-11 h-11 rounded-2xl border flex items-center justify-center"
+            className="w-28 h-28 rounded-3xl border flex items-center justify-center"
             style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
           >
-            <KalMascot size={28} />
+            <Suspense fallback={<KalMascot size={64} />}>
+              <KalMascot3D size={110} isDark={isDark} />
+            </Suspense>
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
+            <h1 className="text-xl font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
               .kala
             </h1>
-            <p className="text-xs" style={{ color: 'var(--muted)' }}>
+            <p className="text-xs mt-0.5 max-w-xs" style={{ color: 'var(--muted)' }}>
               Uang, gerak, kebiasaan, bacaan, dan catatan dalam satu linimasa.
             </p>
           </div>

@@ -1,0 +1,41 @@
+{
+  "cues": [
+    { "sfx": "riser_1s_soft", "at": 0.70, "align": "end", "gain_db": -10 },
+    { "sfx": "boom_drop_med", "at": 0.70, "gain_db": -5, "duck_db": 2.5 },
+    { "sfx": "shimmer_soft", "at": 0.80, "gain_db": -11 },
+
+    { "type": "transition_whoosh", "at": 4.00, "intensity": "soft", "gain_db": -8 },
+    { "sfx": "pop_small", "at": 5.40, "gain_db": -8, "pan": -0.25 },
+    { "sfx": "pop_small", "at": 6.00, "gain_db": -8, "pan": 0.0, "rate": 1.06 },
+    { "sfx": "pop_small", "at": 6.60, "gain_db": -8, "pan": 0.25, "rate": 1.12 },
+
+    { "type": "transition_whoosh", "at": 9.20, "intensity": "med", "gain_db": -8 },
+    {
+      "type": "typing_burst",
+      "start": 10.60,
+      "end": 12.10,
+      "text": "Makan siang Rp25.000",
+      "gain_db": -7,
+      "enter_at_end": false
+    },
+    { "sfx": "mouse_click", "at": 12.45, "gain_db": -6 },
+    { "sfx": "notif_confirm", "at": 12.75, "gain_db": -7 },
+
+    { "type": "transition_whoosh", "at": 14.40, "intensity": "soft", "gain_db": -8 },
+    { "sfx": "ui_tick", "at": 16.00, "gain_db": -9, "pan": -0.2 },
+    { "sfx": "ui_tick", "at": 16.55, "gain_db": -9, "pan": 0.0, "rate": 1.05 },
+    { "sfx": "ui_tick", "at": 17.10, "gain_db": -9, "pan": 0.2, "rate": 1.10 },
+
+    { "sfx": "riser_1s_strong", "at": 20.00, "align": "end", "gain_db": -8 },
+    { "sfx": "boom_drop_med", "at": 20.00, "gain_db": -5, "duck_db": 3.0 },
+    {
+      "type": "typing_burst",
+      "start": 21.30,
+      "end": 22.85,
+      "text": "kala-sigma-livid.vercel.app",
+      "gain_db": -8,
+      "enter_at_end": true
+    },
+    { "sfx": "logo_sting_minimal", "at": 23.05, "gain_db": -8 }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "kala-promo-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts KalaIntro ../assets/showcase/kala-intro-promo.mp4 --codec=h264 --pixel-format=yuv420p --crf=20 --color-space=bt709"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.286",
+    "@remotion/cli": "4.0.286",
+    "@remotion/renderer": "4.0.286",
+    "@remotion/transitions": "4.0.286",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "4.0.286"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "typescript": "^5.8.2"
+  }
+}

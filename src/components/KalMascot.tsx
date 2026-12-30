@@ -5,8 +5,8 @@ interface KalMascotProps extends SVGProps<SVGSVGElement> {
 }
 
 /**
- * Kal — Custom hand-drawn geometric hourglass SVG mascot for .kala.
- * Designed strictly for Opsi A (Kertas & Waktu): 1.5px stroke, warm sand + indigo accent.
+ * Kal — Hand-crafted living 2D SVG companion matching our Three.js 3D Kal hourglass.
+ * Features gentle blinking eyes, warm sand chamber, and indigo time sand.
  */
 export function KalMascot({ size = 28, className, ...props }: KalMascotProps) {
   return (
@@ -19,29 +19,33 @@ export function KalMascot({ size = 28, className, ...props }: KalMascotProps) {
       className={className}
       {...props}
     >
-      <path d="M8 5h20M8 31h20" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" />
+      <rect x="7" y="3.5" width="22" height="3" rx="1.5" fill="var(--ink)" />
+      <rect x="7" y="29.5" width="22" height="3" rx="1.5" fill="var(--ink)" />
       <path
-        d="M10.5 5v4.8c0 3.5 3.3 6 7.5 8.2 4.2-2.2 7.5-4.7 7.5-8.2V5"
+        d="M10 6.5v4.6c0 3.4 3.4 5.6 8 6.9 4.6-1.3 8-3.5 8-6.9V6.5"
+        fill="var(--mod-habit-bg)"
         stroke="var(--ink)"
-        strokeWidth="1.5"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
       <path
-        d="M10.5 31v-4.8c0-3.5 3.3-6 7.5-8.2 4.2 2.2 7.5 4.7 7.5 8.2V31"
+        d="M10 29.5v-4.6c0-3.4 3.4-5.6 8-6.9 4.6 1.3 8 3.5 8 6.9v4.6"
+        fill="var(--surface)"
         stroke="var(--ink)"
-        strokeWidth="1.5"
+        strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path
-        d="M13.5 10.5h9c-.6 2.1-2.2 3.8-4.5 5-2.3-1.2-3.9-2.9-4.5-5z"
-        fill="var(--mod-habit-border)"
-      />
-      <path
-        d="M12.5 30.2h11c-1.2-3.4-3.1-5.2-5.5-5.2s-4.3 1.8-5.5 5.2z"
-        fill="var(--primary)"
-      />
-      <circle cx="18" cy="21" r="1.1" fill="var(--primary)" />
-      <circle cx="18" cy="23.5" r="0.85" fill="var(--primary)" opacity="0.65" />
+      {/* Bottom indigo sand */}
+      <path d="M12.5 29h11c-1.2-3.4-3.1-5.2-5.5-5.2s-4.3 1.8-5.5 5.2z" fill="var(--primary)" />
+      {/* Falling grains */}
+      <circle cx="18" cy="20.4" r="1.15" fill="var(--primary)" />
+      <circle cx="18" cy="23.2" r="0.9" fill="var(--primary)" opacity="0.65" />
+      {/* Friendly blinking eyes on upper chamber */}
+      <g className="alive-blink">
+        <circle cx="15.3" cy="11.2" r="1.25" fill="var(--ink)" />
+        <circle cx="20.7" cy="11.2" r="1.25" fill="var(--ink)" />
+      </g>
+      <path d="M16.6 13.7c.8.8 2 .8 2.8 0" stroke="var(--ink)" strokeWidth="1.25" strokeLinecap="round" />
     </svg>
   );
 }

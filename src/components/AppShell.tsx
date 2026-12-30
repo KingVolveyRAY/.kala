@@ -1,50 +1,34 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Activity,
-  BookOpen,
-  Calendar,
-  CheckSquare,
-  Clock,
-  FileText,
-  Home,
-  LayoutGrid,
-  Lock,
-  LogIn,
-  Moon,
-  Plus,
-  Search,
-  Settings,
-  Sun,
-  Wallet,
-  X,
-} from 'lucide-react';
+import { motion } from 'motion/react';
+import { LogIn, Moon, Plus, Search, Sun, X, LayoutGrid } from 'lucide-react';
 import { KalMascot } from './KalMascot';
+import { AliveNavIcon, type AliveNavId } from './AliveIcons';
 import { NotificationsButton } from './NotificationsPanel';
 import { PwaUpdateBanner, SyncStatusBadge } from './PwaUpdateBanner';
 import type { QuickRecordType } from './QuickRecordModal';
 import type { SyncStateSnapshot } from '@/lib/sync-engine';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Beranda', icon: Home },
-  { to: '/keuangan', label: 'Keuangan', icon: Wallet },
-  { to: '/kesehatan', label: 'Kesehatan', icon: Activity },
-  { to: '/kalender', label: 'Kalender', icon: Calendar },
-  { to: '/agenda', label: 'Agenda', icon: Clock },
-  { to: '/catatan', label: 'Catatan', icon: FileText },
-  { to: '/kebiasaan', label: 'Kebiasaan', icon: CheckSquare },
-  { to: '/buku', label: 'Buku', icon: BookOpen },
-  { to: '/info', label: 'Informasi penting', icon: Lock },
+const NAV_ITEMS: { to: string; label: string; iconId: AliveNavId }[] = [
+  { to: '/', label: 'Beranda', iconId: 'beranda' },
+  { to: '/keuangan', label: 'Keuangan', iconId: 'keuangan' },
+  { to: '/kesehatan', label: 'Kesehatan', iconId: 'kesehatan' },
+  { to: '/kalender', label: 'Kalender', iconId: 'kalender' },
+  { to: '/agenda', label: 'Agenda', iconId: 'agenda' },
+  { to: '/catatan', label: 'Catatan', iconId: 'catatan' },
+  { to: '/kebiasaan', label: 'Kebiasaan', iconId: 'kebiasaan' },
+  { to: '/buku', label: 'Buku', iconId: 'buku' },
+  { to: '/info', label: 'Informasi penting', iconId: 'info' },
 ];
 
-const MORE_ITEMS = [
-  { to: '/kalender', label: 'Kalender', icon: Calendar },
-  { to: '/agenda', label: 'Agenda', icon: Clock },
-  { to: '/catatan', label: 'Catatan', icon: FileText },
-  { to: '/kebiasaan', label: 'Kebiasaan', icon: CheckSquare },
-  { to: '/buku', label: 'Buku', icon: BookOpen },
-  { to: '/info', label: 'Informasi penting', icon: Lock },
-  { to: '/pengaturan', label: 'Pengaturan', icon: Settings },
+const MORE_ITEMS: { to: string; label: string; iconId: AliveNavId }[] = [
+  { to: '/kalender', label: 'Kalender', iconId: 'kalender' },
+  { to: '/agenda', label: 'Agenda', iconId: 'agenda' },
+  { to: '/catatan', label: 'Catatan', iconId: 'catatan' },
+  { to: '/kebiasaan', label: 'Kebiasaan', iconId: 'kebiasaan' },
+  { to: '/buku', label: 'Buku', iconId: 'buku' },
+  { to: '/info', label: 'Informasi penting', iconId: 'info' },
+  { to: '/pengaturan', label: 'Pengaturan', iconId: 'pengaturan' },
 ];
 
 interface AppShellProps {
@@ -68,12 +52,10 @@ export function AppShell({
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Close mobile "Lainnya" drawer when route changes
   useEffect(() => {
     setMoreOpen(false);
   }, [location.pathname]);
 
-  // Global keyboard shortcuts: Ctrl+K / Cmd+K and N (Quick Record)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -103,76 +85,91 @@ export function AppShell({
     <div className="app-root-clip flex min-h-dvh" style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}>
       <PwaUpdateBanner />
 
-      {/* Desktop (>= 1024px) & Tablet (768-1023px compact icon rail) Sidebar */}
+      {/* Desktop (>= 1024px) & Tablet (768-1023px icon rail) Sidebar */}
       <aside
         aria-label="Navigasi utama"
-        className="hidden md:flex md:w-[76px] lg:w-[248px] shrink-0 flex-col justify-between border-r sticky top-0 h-dvh p-3 lg:p-4"
+        className="hidden md:flex md:w-[76px] lg:w-[252px] shrink-0 flex-col justify-between border-r sticky top-0 h-dvh p-3 lg:p-4"
         style={{ backgroundColor: 'var(--sidebar)', borderColor: 'var(--border)' }}
       >
         <div className="space-y-4">
-          {/* Brand */}
+          {/* Brand with Living Kal Mascot */}
           <Link
             to="/"
-            className="flex items-center justify-center lg:justify-start gap-2.5 px-1.5 py-1 rounded-xl"
+            className="group flex items-center justify-center lg:justify-start gap-2.5 px-1.5 py-1 rounded-xl"
           >
-            <KalMascot size={26} />
+            <KalMascot size={30} className="alive-nav-icon" />
             <span className="hidden lg:inline text-lg font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
               .kala
             </span>
           </Link>
 
-          {/* Primary Quick Record Button */}
-          <button
+          {/* Primary Quick Record Button (Motion tactile spring, no transition-all) */}
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={() => onOpenQuickRecord()}
-            className="kala-interactive w-full h-11 rounded-xl px-3 flex items-center justify-center lg:justify-between gap-2 text-sm font-medium cursor-pointer"
-            style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
+            className="w-full h-11 rounded-xl px-3 flex items-center justify-center lg:justify-between gap-2 text-sm font-medium cursor-pointer transition-[background-color,box-shadow] duration-200"
+            style={{
+              backgroundColor: 'var(--primary)',
+              color: 'var(--on-primary)',
+              boxShadow: 'var(--shadow-sm)',
+            }}
             aria-label="Catat aktivitas baru"
           >
             <span className="flex items-center gap-2">
-              <Plus className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+              <Plus className="w-[18px] h-[18px]" strokeWidth={2} aria-hidden="true" />
               <span className="hidden lg:inline">Catat</span>
             </span>
             <kbd
               className="hidden lg:inline-block text-[11px] font-mono-num px-1.5 py-0.5 rounded"
-              style={{ backgroundColor: 'rgba(255,255,255,0.16)' }}
+              style={{ backgroundColor: 'rgba(255,255,255,0.18)' }}
             >
               N
             </kbd>
-          </button>
+          </motion.button>
 
-          {/* Navigation Links */}
+          {/* Animated Colorful Living Navigation Links */}
           <nav className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === '/'}
-                  title={item.label}
-                  className="kala-interactive flex items-center justify-center lg:justify-start gap-2.5 h-10 px-2.5 rounded-xl text-sm border"
-                  style={({ isActive }) => ({
-                    backgroundColor: isActive ? 'var(--raised)' : 'transparent',
-                    borderColor: isActive ? 'var(--border)' : 'transparent',
-                    color: isActive ? 'var(--ink)' : 'var(--secondary)',
-                    fontWeight: isActive ? 500 : 400,
-                  })}
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon
-                        className="w-[18px] h-[18px] shrink-0"
-                        strokeWidth={1.5}
-                        style={{ color: isActive ? 'var(--primary)' : 'var(--muted)' }}
-                        aria-hidden="true"
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                title={item.label}
+                className="group relative flex items-center justify-center lg:justify-start gap-2.5 h-10 px-2.5 rounded-xl text-sm transition-colors duration-150"
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="kala-nav-pill"
+                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-xl border"
+                        style={{
+                          backgroundColor: 'var(--surface)',
+                          borderColor: 'var(--border-strong)',
+                          boxShadow: 'var(--shadow-sm)',
+                        }}
                       />
-                      <span className="hidden lg:inline truncate">{item.label}</span>
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
+                    )}
+                    <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+                      <AliveNavIcon id={item.iconId} active={isActive} size={22} />
+                      <span
+                        className="hidden lg:inline truncate"
+                        style={{
+                          color: isActive ? 'var(--ink)' : 'var(--secondary)',
+                          fontWeight: isActive ? 600 : 400,
+                        }}
+                      >
+                        {item.label}
+                      </span>
+                    </span>
+                  </>
+                )}
+              </NavLink>
+            ))}
           </nav>
         </div>
 
@@ -215,16 +212,35 @@ export function AppShell({
           <NavLink
             to="/pengaturan"
             title="Pengaturan"
-            className="kala-interactive flex items-center justify-center lg:justify-start gap-2.5 h-10 px-2.5 rounded-xl text-sm border"
-            style={({ isActive }) => ({
-              backgroundColor: isActive ? 'var(--raised)' : 'transparent',
-              borderColor: isActive ? 'var(--border)' : 'transparent',
-              color: isActive ? 'var(--ink)' : 'var(--secondary)',
-              fontWeight: isActive ? 500 : 400,
-            })}
+            className="group relative flex items-center justify-center lg:justify-start gap-2.5 h-10 px-2.5 rounded-xl text-sm transition-colors duration-150"
           >
-            <Settings className="w-[18px] h-[18px] shrink-0" style={{ color: 'var(--muted)' }} strokeWidth={1.5} />
-            <span className="hidden lg:inline">Pengaturan</span>
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <motion.span
+                    layoutId="kala-nav-pill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-xl border"
+                    style={{
+                      backgroundColor: 'var(--surface)',
+                      borderColor: 'var(--border-strong)',
+                    }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-2.5">
+                  <AliveNavIcon id="pengaturan" active={isActive} size={22} />
+                  <span
+                    className="hidden lg:inline"
+                    style={{
+                      color: isActive ? 'var(--ink)' : 'var(--secondary)',
+                      fontWeight: isActive ? 600 : 400,
+                    }}
+                  >
+                    Pengaturan
+                  </span>
+                </span>
+              </>
+            )}
           </NavLink>
         </div>
       </aside>
@@ -240,10 +256,10 @@ export function AppShell({
           }}
         >
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
-            {/* Mobile Brand / Avatar */}
+            {/* Mobile Brand */}
             <div className="flex items-center gap-2.5 min-w-0 md:hidden">
-              <Link to="/" className="flex items-center gap-2">
-                <KalMascot size={24} />
+              <Link to="/" className="group flex items-center gap-2">
+                <KalMascot size={26} className="alive-nav-icon" />
                 <span className="text-base font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
                   .kala
                 </span>
@@ -335,7 +351,7 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Mobile Floating Bottom Navigation Bar (< 768px) per PRD Section 5 */}
+      {/* Mobile Floating Bottom Navigation Bar (< 768px) with Living Icons */}
       <nav
         aria-label="Navigasi bawah"
         className="md:hidden fixed bottom-3 left-3 right-3 z-40 h-16 rounded-2xl px-2 flex items-center justify-around"
@@ -350,50 +366,64 @@ export function AppShell({
           to="/"
           end
           aria-label="Beranda"
-          className="w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
+          className="group w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
           style={({ isActive }) => ({
-            backgroundColor: isActive ? 'rgba(255,255,255,0.14)' : 'transparent',
-            opacity: isActive ? 1 : 0.72,
+            backgroundColor: isActive ? 'rgba(255,255,255,0.16)' : 'transparent',
+            opacity: isActive ? 1 : 0.8,
           })}
         >
-          <Home className="w-[18px] h-[18px]" strokeWidth={1.6} />
-          <span className="text-[10px]">Beranda</span>
+          {({ isActive }) => (
+            <>
+              <AliveNavIcon id="beranda" active={isActive} size={20} />
+              <span className="text-[10px]">Beranda</span>
+            </>
+          )}
         </NavLink>
 
         <NavLink
           to="/kesehatan"
           aria-label="Kesehatan"
-          className="w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
+          className="group w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
           style={({ isActive }) => ({
-            backgroundColor: isActive ? 'rgba(255,255,255,0.14)' : 'transparent',
-            opacity: isActive ? 1 : 0.72,
+            backgroundColor: isActive ? 'rgba(255,255,255,0.16)' : 'transparent',
+            opacity: isActive ? 1 : 0.8,
           })}
         >
-          <Activity className="w-[18px] h-[18px]" strokeWidth={1.6} />
-          <span className="text-[10px]">Gerak</span>
+          {({ isActive }) => (
+            <>
+              <AliveNavIcon id="kesehatan" active={isActive} size={20} />
+              <span className="text-[10px]">Gerak</span>
+            </>
+          )}
         </NavLink>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 24 }}
           onClick={() => onOpenQuickRecord()}
           aria-label="Catat cepat"
-          className="kala-interactive w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer"
+          className="w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer"
           style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
         >
-          <Plus className="w-5 h-5" strokeWidth={2} />
-        </button>
+          <Plus className="w-5 h-5" strokeWidth={2.2} />
+        </motion.button>
 
         <NavLink
           to="/keuangan"
           aria-label="Keuangan"
-          className="w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
+          className="group w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
           style={({ isActive }) => ({
-            backgroundColor: isActive ? 'rgba(255,255,255,0.14)' : 'transparent',
-            opacity: isActive ? 1 : 0.72,
+            backgroundColor: isActive ? 'rgba(255,255,255,0.16)' : 'transparent',
+            opacity: isActive ? 1 : 0.8,
           })}
         >
-          <Wallet className="w-[18px] h-[18px]" strokeWidth={1.6} />
-          <span className="text-[10px]">Uang</span>
+          {({ isActive }) => (
+            <>
+              <AliveNavIcon id="keuangan" active={isActive} size={20} />
+              <span className="text-[10px]">Uang</span>
+            </>
+          )}
         </NavLink>
 
         <button
@@ -402,8 +432,8 @@ export function AppShell({
           aria-label="Menu lainnya"
           className="w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer"
           style={{
-            backgroundColor: moreOpen ? 'rgba(255,255,255,0.14)' : 'transparent',
-            opacity: moreOpen ? 1 : 0.72,
+            backgroundColor: moreOpen ? 'rgba(255,255,255,0.16)' : 'transparent',
+            opacity: moreOpen ? 1 : 0.8,
           }}
         >
           <LayoutGrid className="w-[18px] h-[18px]" strokeWidth={1.6} />
@@ -411,7 +441,7 @@ export function AppShell({
         </button>
       </nav>
 
-      {/* Mobile "Lainnya" Bottom Sheet */}
+      {/* Mobile "Lainnya" Bottom Sheet with Living Icons */}
       {moreOpen && (
         <div
           className="md:hidden fixed inset-0 z-50 flex items-end"
@@ -421,6 +451,7 @@ export function AppShell({
           }}
         >
           <div
+            data-lenis-prevent
             className="w-full rounded-t-3xl border-t p-5 space-y-4"
             style={{
               backgroundColor: 'var(--surface)',
@@ -444,24 +475,21 @@ export function AppShell({
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              {MORE_ITEMS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="kala-interactive min-h-12 px-3.5 py-2.5 rounded-xl border flex items-center gap-2.5 text-sm"
-                    style={{
-                      backgroundColor: 'var(--raised)',
-                      borderColor: 'var(--border)',
-                      color: 'var(--ink)',
-                    }}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" style={{ color: 'var(--primary)' }} strokeWidth={1.5} />
-                    <span className="truncate">{item.label}</span>
-                  </Link>
-                );
-              })}
+              {MORE_ITEMS.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="group kala-interactive min-h-12 px-3.5 py-2.5 rounded-xl border flex items-center gap-2.5 text-sm"
+                  style={{
+                    backgroundColor: 'var(--raised)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--ink)',
+                  }}
+                >
+                  <AliveNavIcon id={item.iconId} size={22} />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              ))}
 
               {sync.mode === 'preview' && (
                 <Link

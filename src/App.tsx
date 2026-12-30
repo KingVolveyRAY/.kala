@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'motion/react';
 import { AppShell } from '@/components/AppShell';
 import { CommandPalette } from '@/components/CommandPalette';
+import { SmoothScrollProvider } from '@/components/SmoothScrollProvider';
 import {
   QuickRecordModal,
   UndoToast,
@@ -19,7 +20,6 @@ import {
 } from '@/lib/sync-engine';
 import { useTheme } from '@/lib/theme';
 
-// Lazy-loaded pages to keep initial bundle well under 200 KB gzip (PRD Section 12)
 const BerandaPage = lazy(() => import('@/pages/BerandaPage'));
 const KeuanganPage = lazy(() => import('@/pages/KeuanganPage'));
 const KesehatanPage = lazy(() => import('@/pages/KesehatanPage'));
@@ -66,6 +66,7 @@ function AppWorkspace() {
   const [quickDate, setQuickDate] = useState<string | undefined>(undefined);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [undoToast, setUndoToast] = useState<UndoToastItem | null>(null);
+  const [celebrateKey, setCelebrateKey] = useState(0);
 
   useEffect(() => {
     const unsub = subscribeSyncState(setSync);
@@ -77,7 +78,6 @@ function AppWorkspace() {
     };
   }, []);
 
-  // Support Android PWA app shortcuts (?catat=expense|workout|note)
   useEffect(() => {
     const shortcut = searchParams.get('catat') as QuickRecordType | null;
     if (shortcut && ['expense', 'income', 'workout', 'event', 'note', 'reading', 'habit'].includes(shortcut)) {
@@ -96,67 +96,79 @@ function AppWorkspace() {
   }, []);
 
   return (
-    <AppShell
-      sync={sync}
-      isDark={isDark}
-      onToggleTheme={toggleLightDark}
-      onOpenQuickRecord={handleOpenQuickRecord}
-      onOpenCommandPalette={() => setCmdOpen(true)}
-    >
-      {!ready ? (
-        <PageSkeleton />
-      ) : (
-        <Suspense fallback={<PageSkeleton />}>
-          <Routes>
-            <Route
-              path="/"
-              element={<BerandaPage sync={sync} onOpenQuickRecord={handleOpenQuickRecord} />}
-            />
-            <Route path="/keuangan" element={<KeuanganPage />} />
-            <Route path="/kesehatan" element={<KesehatanPage />} />
-            <Route
-              path="/kalender"
-              element={<KalenderPage onOpenQuickRecord={handleOpenQuickRecord} />}
-            />
-            <Route path="/agenda" element={<AgendaPage />} />
-            <Route path="/catatan" element={<CatatanPage />} />
-            <Route path="/kebiasaan" element={<KebiasaanPage />} />
-            <Route path="/buku" element={<BukuPage />} />
-            <Route path="/info" element={<InfoPentingPage />} />
-            <Route
-              path="/pengaturan"
-              element={
-                <PengaturanPage
-                  sync={sync}
-                  themePreference={preference}
-                  onChangeTheme={setPreference}
-                />
-              }
-            />
-            <Route path="/masuk" element={<MasukPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      )}
-
-      <QuickRecordModal
-        open={quickOpen}
-        initialType={quickType}
-        defaultDate={quickDate}
-        onClose={() => setQuickOpen(false)}
-        onSaved={(toast) => setUndoToast(toast)}
-      />
-
-      <UndoToast toast={undoToast} onDismiss={() => setUndoToast(null)} />
-
-      <CommandPalette
-        open={cmdOpen}
-        onClose={() => setCmdOpen(false)}
-        onOpenQuickRecord={(tp) => handleOpenQuickRecord(tp)}
+    <SmoothScrollProvider>
+      <AppShell
+        sync={sync}
         isDark={isDark}
         onToggleTheme={toggleLightDark}
-      />
-    </AppShell>
+        onOpenQuickRecord={handleOpenQuickRecord}
+        onOpenCommandPalette={() => setCmdOpen(true)}
+      >
+        {!ready ? (
+          <PageSkeleton />
+        ) : (
+          <Suspense fallback={<PageSkeleton />}>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <BerandaPage
+                    sync={sync}
+                    isDark={isDark}
+                    celebrateKey={celebrateKey}
+                    onOpenQuickRecord={handleOpenQuickRecord}
+                  />
+                }
+              />
+              <Route path="/keuangan" element={<KeuanganPage />} />
+              <Route path="/kesehatan" element={<KesehatanPage />} />
+              <Route
+                path="/kalender"
+                element={<KalenderPage onOpenQuickRecord={handleOpenQuickRecord} />}
+              />
+              <Route path="/agenda" element={<AgendaPage />} />
+              <Route path="/catatan" element={<CatatanPage />} />
+              <Route path="/kebiasaan" element={<KebiasaanPage />} />
+              <Route path="/buku" element={<BukuPage />} />
+              <Route path="/info" element={<InfoPentingPage />} />
+              <Route
+                path="/pengaturan"
+                element={
+                  <PengaturanPage
+                    sync={sync}
+                    themePreference={preference}
+                    onChangeTheme={setPreference}
+                  />
+                }
+              />
+              <Route path="/masuk" element={<MasukPage isDark={isDark} />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        )}
+
+        <QuickRecordModal
+          open={quickOpen}
+          initialType={quickType}
+          defaultDate={quickDate}
+          onClose={() => setQuickOpen(false)}
+          onSaved={(toast) => {
+            setUndoToast(toast);
+            setCelebrateKey((k) => k + 1);
+          }}
+        />
+
+        <UndoToast toast={undoToast} onDismiss={() => setUndoToast(null)} />
+
+        <CommandPalette
+          open={cmdOpen}
+          onClose={() => setCmdOpen(false)}
+          onOpenQuickRecord={(tp) => handleOpenQuickRecord(tp)}
+          isDark={isDark}
+          onToggleTheme={toggleLightDark}
+        />
+      </AppShell>
+    </SmoothScrollProvider>
   );
 }
 

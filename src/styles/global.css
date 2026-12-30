@@ -93,6 +93,122 @@
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
 
+/* ==========================================================================
+   Living SVG Character & Icon Micro-Animations (GPU transform/opacity only)
+   Bottom-center pivots per svg-character-animator principles
+   ========================================================================== */
+@keyframes kala-blink {
+  0%, 44%, 49%, 100% {
+    transform: scaleY(1);
+  }
+  46.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes kala-breathe-y {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-2px) scaleY(1.03);
+  }
+}
+
+@keyframes kala-coin-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(6deg);
+  }
+}
+
+@keyframes kala-heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.08);
+  }
+  24% {
+    transform: scale(1);
+  }
+  36% {
+    transform: scale(1.05);
+  }
+  48% {
+    transform: scale(1);
+  }
+}
+
+@keyframes kala-puff {
+  0%, 100% {
+    transform: translate(0, 0) scale(0.85);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate(1.5px, -2.5px) scale(1.15);
+    opacity: 0.95;
+  }
+}
+
+.alive-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kala-blink 4.4s ease-in-out infinite;
+}
+
+.alive-buddy {
+  transform-origin: 50% 100%;
+  animation: kala-breathe-y 3.6s ease-in-out infinite;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .alive-buddy {
+  transform: translateY(-4px) rotate(-4deg) scale(1.08);
+}
+
+.alive-coin-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kala-coin-bob 2.8s ease-in-out infinite;
+}
+
+.alive-heartbeat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kala-heartbeat 2.8s ease-in-out infinite;
+}
+
+.alive-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kala-puff 2.6s ease-in-out infinite;
+}
+
+.alive-nav-icon {
+  transform-origin: 50% 85%;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .alive-nav-icon,
+.alive-nav-icon.is-active {
+  transform: translateY(-1px) scale(1.12) rotate(-3deg);
+}
+
+.group:hover .alive-nav-icon .alive-coin {
+  transform: translateY(-2.5px);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .alive-nav-icon .alive-gear {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(45deg);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

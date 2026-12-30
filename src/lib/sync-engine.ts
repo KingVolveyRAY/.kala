@@ -1,5 +1,5 @@
 import type { SyncEntityName, UserProfile } from '@shared/schemas';
-import { api, ApiError } from './api';
+import { api } from './api';
 import { clearAllEntityTables, db, getEntityTable, requestPersistentStorage } from './db';
 import { seedPreviewData } from './seed-preview';
 
@@ -82,20 +82,19 @@ export async function bootstrapLocalSession(): Promise<void> {
     if (navigator.onLine) {
       // Refresh profile & sync in background without blocking offline render
       try {
-        const res = await api.me();
-        state.user = res.user;
-        await db.meta.put({ key: 'user', value: res.user });
-        await syncNow();
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 401) {
-          // Session truly expired on server; keep offline indicator until user re-authenticates
+        const res = await api.session();
+        if (res.user) {
+          state.user = res.user;
+          await db.meta.put({ key: 'user', value: res.user });
+          await syncNow();
+        } else {
           state.status = 'local';
           state.lastError = 'Sesi akun berakhir. Masuk kembali untuk menyinkronkan.';
           notify();
-        } else {
-          state.status = navigator.onLine ? 'local' : 'offline';
-          notify();
         }
+      } catch {
+        state.status = navigator.onLine ? 'local' : 'offline';
+        notify();
       }
     }
     return;

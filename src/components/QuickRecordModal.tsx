@@ -328,6 +328,7 @@ export function QuickRecordModal({
           }}
         >
           <motion.div
+            data-lenis-prevent
             role="dialog"
             aria-modal="true"
             aria-label="Catat cepat"

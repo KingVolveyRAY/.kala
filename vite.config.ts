@@ -116,6 +116,8 @@ export default defineConfig({
           react: ['react', 'react-dom', 'react-router-dom'],
           data: ['dexie', 'dexie-react-hooks', '@tanstack/react-query', 'zod'],
           ui: ['lucide-react', 'motion'],
+          motion: ['gsap', '@gsap/react', 'lenis'],
+          three: ['three'],
         },
       },
     },
