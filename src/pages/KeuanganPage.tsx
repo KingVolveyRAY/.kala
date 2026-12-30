@@ -222,33 +222,57 @@ export default function KeuanganPage() {
         </div>
       )}
 
-      {/* 3 Summary Stat Cards */}
+      {/* 3 Summary Stat Cards (Harmonious Editorial Pastels) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="kala-card p-5">
-          <p className="text-xs" style={{ color: 'var(--muted)' }}>
+        <div
+          className="rounded-2xl border p-5"
+          style={{
+            backgroundColor: 'var(--mod-olahraga-bg)',
+            borderColor: 'var(--mod-olahraga-border)',
+            color: 'var(--mod-olahraga-ink)',
+          }}
+        >
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium">
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--mod-olahraga-dot)' }} />
             Pengeluaran bulan ini
           </p>
-          <p className="text-2xl font-medium font-mono-num mt-2" style={{ color: 'var(--ink)' }}>
+          <p className="text-2xl font-medium font-mono-num mt-2">
             {formatRupiah(totalExpense)}
           </p>
         </div>
 
-        <div className="kala-card p-5">
-          <p className="text-xs" style={{ color: 'var(--muted)' }}>
+        <div
+          className="rounded-2xl border p-5"
+          style={{
+            backgroundColor: 'var(--mod-keuangan-bg)',
+            borderColor: 'var(--mod-keuangan-border)',
+            color: 'var(--mod-keuangan-ink)',
+          }}
+        >
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium">
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--mod-keuangan-dot)' }} />
             Pemasukan bulan ini
           </p>
-          <p className="text-2xl font-medium font-mono-num mt-2" style={{ color: 'var(--positive)' }}>
+          <p className="text-2xl font-medium font-mono-num mt-2">
             {formatRupiah(totalIncome)}
           </p>
         </div>
 
-        <div className="kala-card p-5">
-          <p className="text-xs" style={{ color: 'var(--muted)' }}>
+        <div
+          className="rounded-2xl border p-5"
+          style={{
+            backgroundColor: 'var(--mod-buku-bg)',
+            borderColor: 'var(--mod-buku-border)',
+            color: 'var(--mod-buku-ink)',
+          }}
+        >
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium">
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--mod-buku-dot)' }} />
             Selisih bersih
           </p>
           <p
             className="text-2xl font-medium font-mono-num mt-2"
-            style={{ color: netBalance >= 0 ? 'var(--ink)' : 'var(--danger)' }}
+            style={{ color: netBalance >= 0 ? 'var(--mod-buku-ink)' : 'var(--danger)' }}
           >
             {formatRupiah(netBalance)}
           </p>

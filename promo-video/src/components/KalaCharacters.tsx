@@ -190,3 +190,134 @@ export const BookBuddyAnimated: React.FC<FrameProps> = ({ frame, size = 100 }) =
     </svg>
   );
 };
+
+/**
+ * Official .kala App Brand Lockup (Glass Hourglass Kal Mark + 6-Color Editorial Spectrum + .kala Wordmark)
+ */
+export const KalaBrandLockup: React.FC<{
+  frame: number;
+  iconSize?: number;
+  fontSize?: number;
+  dark?: boolean;
+}> = ({ frame, iconSize = 116, fontSize = 92, dark = false }) => {
+  const ink = dark ? '#F4EEE4' : '#221F3B';
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: Math.round(iconSize * 0.24) }}>
+      <div
+        style={{
+          width: iconSize,
+          height: iconSize,
+          borderRadius: Math.round(iconSize * 0.28),
+          backgroundColor: dark ? '#1D1B19' : '#FFFFFF',
+          border: dark ? '2px solid rgba(244,238,228,0.16)' : '2px solid rgba(34,31,59,0.12)',
+          boxShadow: dark ? '0 14px 36px rgba(0,0,0,0.35)' : '0 14px 36px rgba(34,31,59,0.09)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        {/* Crisp 6-Color Top Editorial Accent Strip */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: Math.max(4, Math.round(iconSize * 0.05)),
+            display: 'flex',
+          }}
+        >
+          <span style={{ flex: 1, backgroundColor: '#189A4E' }} />
+          <span style={{ flex: 1, backgroundColor: '#E3532B' }} />
+          <span style={{ flex: 1, backgroundColor: '#D98A08' }} />
+          <span style={{ flex: 1, backgroundColor: '#4F46E5' }} />
+          <span style={{ flex: 1, backgroundColor: '#0C8AC9' }} />
+          <span style={{ flex: 1, backgroundColor: '#9333EA' }} />
+        </div>
+        <KalVectorAnimated frame={frame} size={Math.round(iconSize * 0.78)} dark={dark} />
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+        <div
+          style={{
+            fontFamily: '"Plus Jakarta Sans", "Segoe UI", -apple-system, sans-serif',
+            fontSize,
+            fontWeight: 700,
+            letterSpacing: '-0.035em',
+            color: ink,
+            lineHeight: 0.96,
+          }}
+        >
+          .kala
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Crisp Editorial Vector Pointer with Tactile Click Press & Ripple Ring
+ */
+export const WorldCursor: React.FC<{
+  x: number;
+  y: number;
+  opacity: number;
+  clickProgress: number; // 0 = idle, (0..1] = click press + expanding ring
+}> = ({ x, y, opacity, clickProgress }) => {
+  if (opacity <= 0.01) return null;
+  const pressScale =
+    clickProgress > 0 && clickProgress < 0.35
+      ? 1 - Math.sin((clickProgress / 0.35) * Math.PI) * 0.18
+      : 1;
+  const ringScale = 0.4 + clickProgress * 2.1;
+  const ringOpacity = clickProgress > 0 && clickProgress < 1 ? (1 - clickProgress) * 0.75 : 0;
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        pointerEvents: 'none',
+        opacity,
+        zIndex: 40,
+      }}
+    >
+      {ringOpacity > 0.01 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: -22,
+            top: -22,
+            width: 44,
+            height: 44,
+            borderRadius: '50%',
+            border: '3px solid #574AE2',
+            transform: `scale(${ringScale})`,
+            opacity: ringOpacity,
+          }}
+        />
+      )}
+      <svg
+        width={38}
+        height={38}
+        viewBox="0 0 28 28"
+        fill="none"
+        style={{
+          transform: `translate(-4px, -3px) scale(${pressScale})`,
+          transformOrigin: '4px 3px',
+          filter: 'drop-shadow(0 6px 12px rgba(34,31,59,0.28))',
+        }}
+      >
+        <path
+          d="M5 3.5L22.5 13.5L14.2 15.8L11.2 23.8L5 3.5Z"
+          fill="#221F3B"
+          stroke="#FFFFFF"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+};

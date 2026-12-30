@@ -1,95 +1,105 @@
 /* ==========================================================================
-   .kala Design Tokens — Opsi A: Kertas & Waktu (Warm Editorial Paper)
+   .kala Design Tokens — Kertas & Warna (Warm Editorial Paper + Joyful Harmony)
    3-Layer Architecture: Primitive -> Semantic -> Module/Component
    WCAG AA contrast (>= 4.5:1 body text, >= 3:1 UI controls)
    ========================================================================== */
 
 :root {
   /* Layer 1: Primitives */
-  --p-paper-50: #faf7f2;
+  --p-paper-50: #faf8f4;
   --p-paper-100: #f4efe6;
-  --p-paper-200: #ede5d8;
+  --p-paper-200: #ebe3d5;
   --p-white: #ffffff;
-  --p-ink-900: #23213a;
-  --p-ink-700: #4c4963;
-  --p-ink-500: #6b6882;
-  --p-indigo-600: #4f46a5;
-  --p-indigo-700: #413891;
+  --p-ink-900: #221f3b;
+  --p-ink-700: #4b4766;
+  --p-ink-500: #6b6785;
+  --p-indigo-600: #574ae2;
+  --p-indigo-700: #4639ce;
   --p-indigo-50: #eef0ff;
 
-  /* Layer 2: Semantic (Light Mode — Warm Paper) */
+  /* Layer 2: Semantic (Light Mode — Warm Editorial Paper) */
   --bg: var(--p-paper-50);
   --sidebar: var(--p-paper-100);
   --surface: var(--p-white);
-  --raised: #f2ece2;
-  --border: rgba(35, 33, 58, 0.09);
-  --border-strong: rgba(35, 33, 58, 0.16);
+  --raised: #f3eee6;
+  --border: rgba(34, 31, 59, 0.1);
+  --border-strong: rgba(34, 31, 59, 0.18);
   --ink: var(--p-ink-900);
   --secondary: var(--p-ink-700);
   --muted: var(--p-ink-500);
   --primary: var(--p-indigo-600);
   --primary-hover: var(--p-indigo-700);
   --on-primary: #ffffff;
-  --dock-bg: #23213a;
-  --dock-fg: #faf7f2;
-  --focus-ring: rgba(79, 70, 165, 0.35);
+  --dock-bg: #221f3b;
+  --dock-fg: #faf8f4;
+  --focus-ring: rgba(87, 74, 226, 0.34);
 
   /* Semantic Status */
-  --positive: #15803d;
-  --positive-bg: #e6f5e9;
-  --warning: #a16207;
-  --warning-bg: #fdf4d7;
-  --danger: #b91c1c;
-  --danger-bg: #fee2e2;
+  --positive: #137a3c;
+  --positive-bg: #d9f7e4;
+  --warning: #9c5b05;
+  --warning-bg: #fef1c3;
+  --danger: #be1e2d;
+  --danger-bg: #ffe2e5;
 
-  /* Layer 3: Module Tokens (PRD Pastel Refined for WCAG AA) */
-  --mod-keuangan-bg: #e6f5e9;
-  --mod-keuangan-border: #c5e8cd;
-  --mod-keuangan-ink: #1b4d2e;
-  --mod-keuangan-dot: #2e7d4b;
+  /* Layer 3: Module Tokens (Vibrant Harmonious Editorial Pastels — WCAG AA) */
+  --mod-beranda-bg: #fff1e0;
+  --mod-beranda-border: #fdcfa0;
+  --mod-beranda-ink: #7d3909;
+  --mod-beranda-dot: #ea7317;
 
-  --mod-olahraga-bg: #ffebe4;
-  --mod-olahraga-border: #ffc9b8;
-  --mod-olahraga-ink: #7f2f17;
-  --mod-olahraga-dot: #c95432;
+  --mod-keuangan-bg: #d9f7e4;
+  --mod-keuangan-border: #97e5b4;
+  --mod-keuangan-ink: #124b29;
+  --mod-keuangan-dot: #189a4e;
 
-  --mod-buku-bg: #e9edff;
-  --mod-buku-border: #cbd5ff;
-  --mod-buku-ink: #2a3678;
-  --mod-buku-dot: #4f46a5;
+  --mod-olahraga-bg: #ffe3d6;
+  --mod-olahraga-border: #fbb193;
+  --mod-olahraga-ink: #852710;
+  --mod-olahraga-dot: #e3532b;
 
-  --mod-habit-bg: #fdf4d7;
-  --mod-habit-border: #ffe4a1;
-  --mod-habit-ink: #6b4909;
-  --mod-habit-dot: #b88114;
+  --mod-buku-bg: #e0e7ff;
+  --mod-buku-border: #a9bafe;
+  --mod-buku-ink: #24307a;
+  --mod-buku-dot: #4f46e5;
 
-  --mod-agenda-bg: #e6f4fb;
-  --mod-agenda-border: #c3e6f5;
-  --mod-agenda-ink: #174c63;
-  --mod-agenda-dot: #2b7fa3;
+  --mod-habit-bg: #fef1c3;
+  --mod-habit-border: #fad564;
+  --mod-habit-ink: #6d4604;
+  --mod-habit-dot: #d98a08;
 
-  --mod-catatan-bg: #f4e8fa;
-  --mod-catatan-border: #ebd3f5;
-  --mod-catatan-ink: #57296d;
-  --mod-catatan-dot: #8949a8;
+  --mod-agenda-bg: #dcf2fe;
+  --mod-agenda-border: #8fd4fa;
+  --mod-agenda-ink: #0f4b6b;
+  --mod-agenda-dot: #0c8ac9;
 
-  /* Opt-in Private Special Modules (WCAG AA Warm Paper) */
-  --mod-siklus-bg: #fdecf0;
-  --mod-siklus-border: #f8cbd6;
-  --mod-siklus-ink: #7a243b;
-  --mod-siklus-dot: #c94a6a;
+  --mod-catatan-bg: #f3e4ff;
+  --mod-catatan-border: #d9b0fc;
+  --mod-catatan-ink: #5a1e7d;
+  --mod-catatan-dot: #9333ea;
 
-  --mod-vitalitas-bg: #e6f4f1;
-  --mod-vitalitas-border: #bfe4dc;
-  --mod-vitalitas-ink: #154f47;
-  --mod-vitalitas-dot: #228577;
+  --mod-info-bg: #e0f5ee;
+  --mod-info-border: #99e0ca;
+  --mod-info-ink: #114d3d;
+  --mod-info-dot: #159976;
+
+  /* Opt-in Private Special Modules */
+  --mod-siklus-bg: #fde5ee;
+  --mod-siklus-border: #f8aec8;
+  --mod-siklus-ink: #7f1d42;
+  --mod-siklus-dot: #d83b72;
+
+  --mod-vitalitas-bg: #d4f7f0;
+  --mod-vitalitas-border: #82e0cf;
+  --mod-vitalitas-ink: #0f4e46;
+  --mod-vitalitas-dot: #0e9384;
 
   /* Geometry, Shadow & Motion */
   --radius-card: 16px;
   --radius-control: 12px;
   --radius-sm: 8px;
-  --shadow-sm: 0 1px 2px rgba(35, 33, 58, 0.05);
-  --shadow-float: 0 10px 28px rgba(35, 33, 58, 0.08);
+  --shadow-sm: 0 2px 6px rgba(34, 31, 59, 0.05);
+  --shadow-float: 0 12px 30px rgba(34, 31, 59, 0.1);
   --ease-kala: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Typography */
@@ -98,69 +108,79 @@
 }
 
 .dark {
-  --bg: #151412;
-  --sidebar: #11100e;
-  --surface: #1d1b18;
-  --raised: #262320;
-  --border: rgba(240, 234, 224, 0.09);
-  --border-strong: rgba(240, 234, 224, 0.17);
-  --ink: #f0eae0;
-  --secondary: #bbb3a7;
-  --muted: #989084;
-  --primary: #867ee8;
-  --primary-hover: #9a93f0;
-  --on-primary: #141320;
-  --dock-bg: #262320;
-  --dock-fg: #f0eae0;
-  --focus-ring: rgba(134, 126, 232, 0.4);
+  --bg: #141311;
+  --sidebar: #100f0d;
+  --surface: #1d1b19;
+  --raised: #272421;
+  --border: rgba(244, 238, 228, 0.1);
+  --border-strong: rgba(244, 238, 228, 0.19);
+  --ink: #f4eee4;
+  --secondary: #c5bdb1;
+  --muted: #9e968a;
+  --primary: #8b82f6;
+  --primary-hover: #a098fa;
+  --on-primary: #141224;
+  --dock-bg: #24211e;
+  --dock-fg: #f4eee4;
+  --focus-ring: rgba(139, 130, 246, 0.42);
 
-  --positive: #4cc38a;
-  --positive-bg: #18291e;
-  --warning: #e5b84b;
-  --warning-bg: #2a2415;
-  --danger: #f06568;
-  --danger-bg: #2d1819;
+  --positive: #4ad68e;
+  --positive-bg: #132c1e;
+  --warning: #f5c451;
+  --warning-bg: #2d2411;
+  --danger: #f56c78;
+  --danger-bg: #31171b;
 
-  --mod-keuangan-bg: #1a271e;
-  --mod-keuangan-border: #273d2d;
-  --mod-keuangan-ink: #b2e6be;
-  --mod-keuangan-dot: #5ec27b;
+  --mod-beranda-bg: #2c2014;
+  --mod-beranda-border: #4a341e;
+  --mod-beranda-ink: #ffd7b0;
+  --mod-beranda-dot: #f79646;
 
-  --mod-olahraga-bg: #2a1d19;
-  --mod-olahraga-border: #422b24;
-  --mod-olahraga-ink: #f8c5b3;
-  --mod-olahraga-dot: #e88363;
+  --mod-keuangan-bg: #132b1d;
+  --mod-keuangan-border: #214a32;
+  --mod-keuangan-ink: #aef0c5;
+  --mod-keuangan-dot: #4ad685;
 
-  --mod-buku-bg: #1d2033;
-  --mod-buku-border: #2d3250;
-  --mod-buku-ink: #c6d0fc;
-  --mod-buku-dot: #8a98f0;
+  --mod-olahraga-bg: #2f1a15;
+  --mod-olahraga-border: #4f2c22;
+  --mod-olahraga-ink: #ffc4b0;
+  --mod-olahraga-dot: #f57c58;
 
-  --mod-habit-bg: #292417;
-  --mod-habit-border: #403721;
-  --mod-habit-ink: #f5de9f;
-  --mod-habit-dot: #dfb552;
+  --mod-buku-bg: #1a1f3d;
+  --mod-buku-border: #2e3666;
+  --mod-buku-ink: #c7d2fe;
+  --mod-buku-dot: #818cf8;
 
-  --mod-agenda-bg: #18252c;
-  --mod-agenda-border: #243a45;
-  --mod-agenda-ink: #b4e0f2;
-  --mod-agenda-dot: #61b4d8;
+  --mod-habit-bg: #2d2411;
+  --mod-habit-border: #4c3d1b;
+  --mod-habit-ink: #fde68a;
+  --mod-habit-dot: #f5b82e;
 
-  --mod-catatan-bg: #251c2b;
-  --mod-catatan-border: #3a2b45;
-  --mod-catatan-ink: #e4caf2;
-  --mod-catatan-dot: #ba85d9;
+  --mod-agenda-bg: #112533;
+  --mod-agenda-border: #1e3f57;
+  --mod-agenda-ink: #bae6fd;
+  --mod-agenda-dot: #38bdf8;
 
-  --mod-siklus-bg: #2b1b20;
-  --mod-siklus-border: #472932;
-  --mod-siklus-ink: #f7c6d2;
-  --mod-siklus-dot: #e87b97;
+  --mod-catatan-bg: #261635;
+  --mod-catatan-border: #42255c;
+  --mod-catatan-ink: #e9d5ff;
+  --mod-catatan-dot: #c084fc;
 
-  --mod-vitalitas-bg: #162624;
-  --mod-vitalitas-border: #25403c;
-  --mod-vitalitas-ink: #b2e8df;
-  --mod-vitalitas-dot: #4cc2b0;
+  --mod-info-bg: #112822;
+  --mod-info-border: #1e473c;
+  --mod-info-ink: #a7f3d0;
+  --mod-info-dot: #34d399;
+
+  --mod-siklus-bg: #301723;
+  --mod-siklus-border: #52263b;
+  --mod-siklus-ink: #fbcfe8;
+  --mod-siklus-dot: #f472b6;
+
+  --mod-vitalitas-bg: #112926;
+  --mod-vitalitas-border: #1e4741;
+  --mod-vitalitas-ink: #99f6e4;
+  --mod-vitalitas-dot: #2dd4bf;
 
   --shadow-sm: none;
-  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.38);
 }

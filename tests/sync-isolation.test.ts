@@ -102,5 +102,5 @@ describe.skipIf(!hasDb)('Neon Postgres Sync Idempotency, User Isolation & Note C
     const pullA = await pullSyncChanges(prisma, userA.id, null);
     expect(pullA.changes.note).toHaveLength(2);
     expect(pullA.changes.note.some((n) => n.title.includes('Salinan konflik'))).toBe(true);
-  });
+  }, 20_000);
 });

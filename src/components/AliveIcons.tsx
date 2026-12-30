@@ -36,7 +36,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
           {/* Warm house body */}
           <path
             d="M5.5 13.5V22a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8.5"
-            fill="#FFE4A1"
+            fill="#FFE08A"
             stroke="#23213A"
             strokeWidth="1.6"
             strokeLinejoin="round"
@@ -44,7 +44,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
           {/* Roof */}
           <path
             d="M3.5 14 14 5l10.5 9"
-            fill="#FFC9B8"
+            fill="#FFA78C"
             stroke="#23213A"
             strokeWidth="1.7"
             strokeLinecap="round"
@@ -53,7 +53,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
           {/* Cozy glowing door */}
           <path
             d="M11.5 24v-5.2a2.5 2.5 0 0 1 5 0V24"
-            fill="#4F46A5"
+            fill="#574AE2"
             stroke="#23213A"
             strokeWidth="1.4"
           />
@@ -69,11 +69,11 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
       return (
         <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
           {/* Peeking golden coin */}
-          <circle cx="18" cy="7.5" r="3.2" fill="#FFE4A1" stroke="#23213A" strokeWidth="1.4" className="alive-coin" />
+          <circle cx="18" cy="7.5" r="3.2" fill="#FFD966" stroke="#23213A" strokeWidth="1.4" className="alive-coin" />
           {/* Wallet body */}
-          <rect x="4" y="8.5" width="20" height="14.5" rx="4" fill="#C5E8CD" stroke="#23213A" strokeWidth="1.6" />
+          <rect x="4" y="8.5" width="20" height="14.5" rx="4" fill="#95E4B3" stroke="#23213A" strokeWidth="1.6" />
           {/* Clasp */}
-          <rect x="17.5" y="13.5" width="7.2" height="4.8" rx="2.2" fill="#FFE4A1" stroke="#23213A" strokeWidth="1.4" />
+          <rect x="17.5" y="13.5" width="7.2" height="4.8" rx="2.2" fill="#FFD966" stroke="#23213A" strokeWidth="1.4" />
           <circle cx="20.2" cy="15.9" r="1" fill="#23213A" />
           {/* Wallet eyes & smile */}
           <g className="alive-blink">
@@ -89,7 +89,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
         <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
           <path
             d="M14 23.5S4.5 17.6 4.5 11.2A5.3 5.3 0 0 1 14 7.8a5.3 5.3 0 0 1 9.5 3.4c0 6.4-9.5 12.3-9.5 12.3z"
-            fill="#FFC9B8"
+            fill="#FFA088"
             stroke="#23213A"
             strokeWidth="1.6"
             strokeLinejoin="round"
@@ -107,7 +107,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
       return (
         <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
           <rect x="4" y="6.5" width="20" height="17" rx="4" fill="#FFFFFF" stroke="#23213A" strokeWidth="1.6" />
-          <path d="M4 10.5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v1.5H4v-1.5z" fill="#C3E6F5" stroke="#23213A" strokeWidth="1.6" />
+          <path d="M4 10.5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v1.5H4v-1.5z" fill="#8CD4FA" stroke="#23213A" strokeWidth="1.6" />
           <path d="M9.5 4.5v3.5M18.5 4.5v3.5" stroke="#23213A" strokeWidth="1.8" strokeLinecap="round" />
           <g className="alive-blink">
             <circle cx="11.2" cy="16.2" r="1.1" fill="#23213A" />
@@ -120,7 +120,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
     case 'agenda':
       return (
         <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
-          <circle cx="14" cy="15" r="9" fill="#C3E6F5" stroke="#23213A" strokeWidth="1.6" />
+          <circle cx="14" cy="15" r="9" fill="#8CD4FA" stroke="#23213A" strokeWidth="1.6" />
           <path d="M7.5 6.5 5 9M20.5 6.5 23 9" stroke="#23213A" strokeWidth="1.8" strokeLinecap="round" />
           <path d="M14 10.5V15l3.2 2" stroke="#4F46A5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="alive-clockhand" />
           <circle cx="14" cy="15" r="1.3" fill="#23213A" />
@@ -132,7 +132,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
         <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
           <path
             d="M7 4.5h10.5L22 9v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15.5a2 2 0 0 1 2-2z"
-            fill="#EBD3F5"
+            fill="#D9B2FA"
             stroke="#23213A"
             strokeWidth="1.6"
             strokeLinejoin="round"
@@ -149,7 +149,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
     case 'kebiasaan':
       return (
         <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
-          <rect x="4.5" y="4.5" width="19" height="19" rx="6" fill="#FFE4A1" stroke="#23213A" strokeWidth="1.6" />
+          <rect x="4.5" y="4.5" width="19" height="19" rx="6" fill="#FFD966" stroke="#23213A" strokeWidth="1.6" />
           <path
             d="m9.5 14.5 3.2 3.2 6.2-6.8"
             stroke="#23213A"
@@ -166,7 +166,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
         <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
           <path
             d="M6.5 5.5A2.5 2.5 0 0 1 9 3h12.5v18.5H9A2.5 2.5 0 0 0 6.5 24V5.5z"
-            fill="#CBD5FF"
+            fill="#A6B9FF"
             stroke="#23213A"
             strokeWidth="1.6"
             strokeLinejoin="round"

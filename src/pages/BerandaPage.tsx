@@ -370,7 +370,10 @@ export default function BerandaPage({
         {/* Compact Mobile 3D Kal Companion Card */}
         <div
           className="kala-card p-3.5 flex items-center gap-3"
-          style={{ backgroundColor: 'var(--surface)' }}
+          style={{
+            backgroundColor: 'var(--mod-beranda-bg)',
+            borderColor: 'var(--mod-beranda-border)',
+          }}
         >
           <Suspense fallback={<KalMascot size={56} />}>
             <KalMascot3D
@@ -796,25 +799,42 @@ export default function BerandaPage({
                 />
               ) : (
                 <div className="space-y-3">
-                  {spendingByCategory.map((row) => (
-                    <div key={row.name} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span style={{ color: 'var(--ink)' }}>{row.name}</span>
-                        <span className="font-mono-num font-medium" style={{ color: 'var(--ink)' }}>
-                          {formatRupiah(row.amount)}
-                        </span>
+                  {spendingByCategory.map((row, idx) => {
+                    const barColors = [
+                      'var(--mod-keuangan-dot)',
+                      'var(--mod-agenda-dot)',
+                      'var(--mod-olahraga-dot)',
+                      'var(--mod-catatan-dot)',
+                      'var(--mod-habit-dot)',
+                      'var(--mod-buku-dot)',
+                    ];
+                    const barColor = barColors[idx % barColors.length];
+                    return (
+                      <div key={row.name} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="inline-flex items-center gap-2" style={{ color: 'var(--ink)' }}>
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: barColor }}
+                            />
+                            {row.name}
+                          </span>
+                          <span className="font-mono-num font-medium" style={{ color: 'var(--ink)' }}>
+                            {formatRupiah(row.amount)}
+                          </span>
+                        </div>
+                        <div className="h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--raised)' }}>
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.max(6, row.pct)}%`,
+                              backgroundColor: barColor,
+                            }}
+                          />
+                        </div>
                       </div>
-                      <div className="h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--raised)' }}>
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${Math.max(6, row.pct)}%`,
-                            backgroundColor: 'var(--mod-keuangan-dot)',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -878,8 +898,10 @@ export default function BerandaPage({
                             to={item.route}
                             className="px-3.5 py-3 rounded-xl border flex items-center justify-between gap-3 min-w-0 transition-[background-color,border-color] duration-150"
                             style={{
-                              backgroundColor: 'var(--raised)',
+                              backgroundColor: 'var(--surface)',
                               borderColor: 'var(--border)',
+                              borderLeftWidth: '3px',
+                              borderLeftColor: MODULE_DOT[item.module],
                             }}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -927,15 +949,15 @@ export default function BerandaPage({
             <section
               className="kala-card p-4 flex items-center gap-4"
               style={{
-                backgroundColor: 'var(--surface)',
-                borderColor: 'var(--border-strong)',
+                backgroundColor: 'var(--mod-beranda-bg)',
+                borderColor: 'var(--mod-beranda-border)',
               }}
             >
               <div
                 className="rounded-2xl border flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--bg)',
-                  borderColor: 'var(--border)',
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--mod-beranda-border)',
                   width: 112,
                   height: 112,
                 }}

@@ -10,26 +10,26 @@ import type { QuickRecordType } from './QuickRecordModal';
 import type { FeaturePreferences } from '@/lib/preferences';
 import type { SyncStateSnapshot } from '@/lib/sync-engine';
 
-const NAV_ITEMS: { to: string; label: string; iconId: AliveNavId }[] = [
-  { to: '/', label: 'Beranda', iconId: 'beranda' },
-  { to: '/keuangan', label: 'Keuangan', iconId: 'keuangan' },
-  { to: '/kesehatan', label: 'Kesehatan', iconId: 'kesehatan' },
-  { to: '/kalender', label: 'Kalender', iconId: 'kalender' },
-  { to: '/agenda', label: 'Agenda', iconId: 'agenda' },
-  { to: '/catatan', label: 'Catatan', iconId: 'catatan' },
-  { to: '/kebiasaan', label: 'Kebiasaan', iconId: 'kebiasaan' },
-  { to: '/buku', label: 'Buku', iconId: 'buku' },
-  { to: '/info', label: 'Informasi penting', iconId: 'info' },
+const NAV_ITEMS: { to: string; label: string; iconId: AliveNavId; bg: string; border: string; dot: string }[] = [
+  { to: '/', label: 'Beranda', iconId: 'beranda', bg: 'var(--mod-beranda-bg)', border: 'var(--mod-beranda-border)', dot: 'var(--mod-beranda-dot)' },
+  { to: '/keuangan', label: 'Keuangan', iconId: 'keuangan', bg: 'var(--mod-keuangan-bg)', border: 'var(--mod-keuangan-border)', dot: 'var(--mod-keuangan-dot)' },
+  { to: '/kesehatan', label: 'Kesehatan', iconId: 'kesehatan', bg: 'var(--mod-olahraga-bg)', border: 'var(--mod-olahraga-border)', dot: 'var(--mod-olahraga-dot)' },
+  { to: '/kalender', label: 'Kalender', iconId: 'kalender', bg: 'var(--mod-agenda-bg)', border: 'var(--mod-agenda-border)', dot: 'var(--mod-agenda-dot)' },
+  { to: '/agenda', label: 'Agenda', iconId: 'agenda', bg: 'var(--mod-agenda-bg)', border: 'var(--mod-agenda-border)', dot: 'var(--mod-agenda-dot)' },
+  { to: '/catatan', label: 'Catatan', iconId: 'catatan', bg: 'var(--mod-catatan-bg)', border: 'var(--mod-catatan-border)', dot: 'var(--mod-catatan-dot)' },
+  { to: '/kebiasaan', label: 'Kebiasaan', iconId: 'kebiasaan', bg: 'var(--mod-habit-bg)', border: 'var(--mod-habit-border)', dot: 'var(--mod-habit-dot)' },
+  { to: '/buku', label: 'Buku', iconId: 'buku', bg: 'var(--mod-buku-bg)', border: 'var(--mod-buku-border)', dot: 'var(--mod-buku-dot)' },
+  { to: '/info', label: 'Informasi penting', iconId: 'info', bg: 'var(--mod-info-bg)', border: 'var(--mod-info-border)', dot: 'var(--mod-info-dot)' },
 ];
 
-const MORE_ITEMS: { to: string; label: string; iconId: AliveNavId }[] = [
-  { to: '/kalender', label: 'Kalender', iconId: 'kalender' },
-  { to: '/agenda', label: 'Agenda', iconId: 'agenda' },
-  { to: '/catatan', label: 'Catatan', iconId: 'catatan' },
-  { to: '/kebiasaan', label: 'Kebiasaan', iconId: 'kebiasaan' },
-  { to: '/buku', label: 'Buku', iconId: 'buku' },
-  { to: '/info', label: 'Informasi penting', iconId: 'info' },
-  { to: '/pengaturan', label: 'Pengaturan', iconId: 'pengaturan' },
+const MORE_ITEMS: { to: string; label: string; iconId: AliveNavId; bg: string; border: string }[] = [
+  { to: '/kalender', label: 'Kalender', iconId: 'kalender', bg: 'var(--mod-agenda-bg)', border: 'var(--mod-agenda-border)' },
+  { to: '/agenda', label: 'Agenda', iconId: 'agenda', bg: 'var(--mod-agenda-bg)', border: 'var(--mod-agenda-border)' },
+  { to: '/catatan', label: 'Catatan', iconId: 'catatan', bg: 'var(--mod-catatan-bg)', border: 'var(--mod-catatan-border)' },
+  { to: '/kebiasaan', label: 'Kebiasaan', iconId: 'kebiasaan', bg: 'var(--mod-habit-bg)', border: 'var(--mod-habit-border)' },
+  { to: '/buku', label: 'Buku', iconId: 'buku', bg: 'var(--mod-buku-bg)', border: 'var(--mod-buku-border)' },
+  { to: '/info', label: 'Informasi penting', iconId: 'info', bg: 'var(--mod-info-bg)', border: 'var(--mod-info-border)' },
+  { to: '/pengaturan', label: 'Pengaturan', iconId: 'pengaturan', bg: 'var(--raised)', border: 'var(--border)' },
 ];
 
 interface AppShellProps {
@@ -55,12 +55,12 @@ export function AppShell({
   const location = useLocation();
   const navigate = useNavigate();
 
-  const specialItems: { to: string; label: string; iconId: AliveNavId }[] = [
+  const specialItems: { to: string; label: string; iconId: AliveNavId; bg: string; border: string; dot: string }[] = [
     ...(featurePrefs.enableMenstrualCalendar
-      ? [{ to: '/siklus', label: 'Kalender Siklus', iconId: 'siklus' as const }]
+      ? [{ to: '/siklus', label: 'Kalender Siklus', iconId: 'siklus' as const, bg: 'var(--mod-siklus-bg)', border: 'var(--mod-siklus-border)', dot: 'var(--mod-siklus-dot)' }]
       : []),
     ...(featurePrefs.enableVitalityTracker
-      ? [{ to: '/vitalitas', label: 'Vitalitas', iconId: 'vitalitas' as const }]
+      ? [{ to: '/vitalitas', label: 'Vitalitas', iconId: 'vitalitas' as const, bg: 'var(--mod-vitalitas-bg)', border: 'var(--mod-vitalitas-border)', dot: 'var(--mod-vitalitas-dot)' }]
       : []),
   ];
 
@@ -169,17 +169,32 @@ export function AppShell({
                         }}
                       />
                     )}
-                    <span className="relative z-10 flex items-center gap-2.5 min-w-0">
-                      <AliveNavIcon id={item.iconId} active={isActive} size={22} />
+                    <span className="relative z-10 flex items-center gap-2.5 min-w-0 w-full">
                       <span
-                        className="hidden lg:inline truncate"
+                        className="w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-150"
+                        style={{
+                          backgroundColor: item.bg,
+                          borderColor: isActive ? item.border : 'transparent',
+                          opacity: isActive ? 1 : 0.9,
+                        }}
+                      >
+                        <AliveNavIcon id={item.iconId} active={isActive} size={19} />
+                      </span>
+                      <span
+                        className="hidden lg:inline truncate flex-1"
                         style={{
                           color: isActive ? 'var(--ink)' : 'var(--secondary)',
-                          fontWeight: isActive ? 600 : 400,
+                          fontWeight: isActive ? 600 : 500,
                         }}
                       >
                         {item.label}
                       </span>
+                      {isActive && (
+                        <span
+                          className="hidden lg:block w-1.5 h-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: item.dot }}
+                        />
+                      )}
                     </span>
                   </>
                 )}
@@ -262,6 +277,16 @@ export function AppShell({
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
+        {/* Crisp Editorial 6-Hue Top Ribbon (flat harmonious spectrum, zero neon) */}
+        <div className="h-[3px] w-full flex shrink-0" aria-hidden="true">
+          <span className="flex-1" style={{ backgroundColor: 'var(--mod-keuangan-dot)' }} />
+          <span className="flex-1" style={{ backgroundColor: 'var(--mod-olahraga-dot)' }} />
+          <span className="flex-1" style={{ backgroundColor: 'var(--mod-habit-dot)' }} />
+          <span className="flex-1" style={{ backgroundColor: 'var(--mod-buku-dot)' }} />
+          <span className="flex-1" style={{ backgroundColor: 'var(--mod-agenda-dot)' }} />
+          <span className="flex-1" style={{ backgroundColor: 'var(--mod-catatan-dot)' }} />
+        </div>
+
         {/* Top Utility Header */}
         <header
           className="sticky top-0 z-30 border-b backdrop-blur-sm"
@@ -494,15 +519,15 @@ export function AppShell({
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="group kala-interactive min-h-12 px-3.5 py-2.5 rounded-xl border flex items-center gap-2.5 text-sm"
+                  className="group kala-interactive min-h-12 px-3 py-2.5 rounded-xl border flex items-center gap-2.5 text-sm"
                   style={{
-                    backgroundColor: 'var(--raised)',
-                    borderColor: 'var(--border)',
+                    backgroundColor: item.bg,
+                    borderColor: item.border,
                     color: 'var(--ink)',
                   }}
                 >
                   <AliveNavIcon id={item.iconId} size={22} />
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate font-medium">{item.label}</span>
                 </Link>
               ))}
 
