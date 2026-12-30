@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+.vercel/
+.output/
+
+# Secrets & Environment (STRICTLY LOCAL ONLY)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*secret*
+*token*
+*credential*
+mcp_config.json
+
+# Local Agent & IDE folders
+.gemini/
+.claude/
+.neon
+.DS_Store
+Thumbs.db
+
+# Render / QA / Temp caches
+.playwright-mcp/
+out/frames/
+out/qa-*
+.hyperframes/
+.remotion/
+qa-artifacts/
+*.tmp
+*.log
+__pycache__/
+coverage/

@@ -1,0 +1,482 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Activity,
+  BookOpen,
+  Calendar,
+  CheckSquare,
+  Clock,
+  FileText,
+  Home,
+  LayoutGrid,
+  Lock,
+  LogIn,
+  Moon,
+  Plus,
+  Search,
+  Settings,
+  Sun,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { KalMascot } from './KalMascot';
+import { NotificationsButton } from './NotificationsPanel';
+import { PwaUpdateBanner, SyncStatusBadge } from './PwaUpdateBanner';
+import type { QuickRecordType } from './QuickRecordModal';
+import type { SyncStateSnapshot } from '@/lib/sync-engine';
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Beranda', icon: Home },
+  { to: '/keuangan', label: 'Keuangan', icon: Wallet },
+  { to: '/kesehatan', label: 'Kesehatan', icon: Activity },
+  { to: '/kalender', label: 'Kalender', icon: Calendar },
+  { to: '/agenda', label: 'Agenda', icon: Clock },
+  { to: '/catatan', label: 'Catatan', icon: FileText },
+  { to: '/kebiasaan', label: 'Kebiasaan', icon: CheckSquare },
+  { to: '/buku', label: 'Buku', icon: BookOpen },
+  { to: '/info', label: 'Informasi penting', icon: Lock },
+];
+
+const MORE_ITEMS = [
+  { to: '/kalender', label: 'Kalender', icon: Calendar },
+  { to: '/agenda', label: 'Agenda', icon: Clock },
+  { to: '/catatan', label: 'Catatan', icon: FileText },
+  { to: '/kebiasaan', label: 'Kebiasaan', icon: CheckSquare },
+  { to: '/buku', label: 'Buku', icon: BookOpen },
+  { to: '/info', label: 'Informasi penting', icon: Lock },
+  { to: '/pengaturan', label: 'Pengaturan', icon: Settings },
+];
+
+interface AppShellProps {
+  sync: SyncStateSnapshot;
+  isDark: boolean;
+  onToggleTheme: () => void;
+  onOpenQuickRecord: (type?: QuickRecordType) => void;
+  onOpenCommandPalette: () => void;
+  children: ReactNode;
+}
+
+export function AppShell({
+  sync,
+  isDark,
+  onToggleTheme,
+  onOpenQuickRecord,
+  onOpenCommandPalette,
+  children,
+}: AppShellProps) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Close mobile "Lainnya" drawer when route changes
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [location.pathname]);
+
+  // Global keyboard shortcuts: Ctrl+K / Cmd+K and N (Quick Record)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        onOpenCommandPalette();
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const isEditable =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        (e.target as HTMLElement | null)?.isContentEditable;
+      if (!isEditable && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        onOpenQuickRecord();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onOpenCommandPalette, onOpenQuickRecord]);
+
+  const displayName = sync.user?.name || 'Teman .kala';
+  const initial = displayName.trim().charAt(0).toUpperCase() || 'K';
+
+  return (
+    <div className="app-root-clip flex min-h-dvh" style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}>
+      <PwaUpdateBanner />
+
+      {/* Desktop (>= 1024px) & Tablet (768-1023px compact icon rail) Sidebar */}
+      <aside
+        aria-label="Navigasi utama"
+        className="hidden md:flex md:w-[76px] lg:w-[248px] shrink-0 flex-col justify-between border-r sticky top-0 h-dvh p-3 lg:p-4"
+        style={{ backgroundColor: 'var(--sidebar)', borderColor: 'var(--border)' }}
+      >
+        <div className="space-y-4">
+          {/* Brand */}
+          <Link
+            to="/"
+            className="flex items-center justify-center lg:justify-start gap-2.5 px-1.5 py-1 rounded-xl"
+          >
+            <KalMascot size={26} />
+            <span className="hidden lg:inline text-lg font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
+              .kala
+            </span>
+          </Link>
+
+          {/* Primary Quick Record Button */}
+          <button
+            type="button"
+            onClick={() => onOpenQuickRecord()}
+            className="kala-interactive w-full h-11 rounded-xl px-3 flex items-center justify-center lg:justify-between gap-2 text-sm font-medium cursor-pointer"
+            style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
+            aria-label="Catat aktivitas baru"
+          >
+            <span className="flex items-center gap-2">
+              <Plus className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+              <span className="hidden lg:inline">Catat</span>
+            </span>
+            <kbd
+              className="hidden lg:inline-block text-[11px] font-mono-num px-1.5 py-0.5 rounded"
+              style={{ backgroundColor: 'rgba(255,255,255,0.16)' }}
+            >
+              N
+            </kbd>
+          </button>
+
+          {/* Navigation Links */}
+          <nav className="space-y-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  title={item.label}
+                  className="kala-interactive flex items-center justify-center lg:justify-start gap-2.5 h-10 px-2.5 rounded-xl text-sm border"
+                  style={({ isActive }) => ({
+                    backgroundColor: isActive ? 'var(--raised)' : 'transparent',
+                    borderColor: isActive ? 'var(--border)' : 'transparent',
+                    color: isActive ? 'var(--ink)' : 'var(--secondary)',
+                    fontWeight: isActive ? 500 : 400,
+                  })}
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon
+                        className="w-[18px] h-[18px] shrink-0"
+                        strokeWidth={1.5}
+                        style={{ color: isActive ? 'var(--primary)' : 'var(--muted)' }}
+                        aria-hidden="true"
+                      />
+                      <span className="hidden lg:inline truncate">{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Sidebar Footer */}
+        <div className="pt-3 border-t space-y-1.5" style={{ borderColor: 'var(--border)' }}>
+          {sync.mode === 'preview' ? (
+            <Link
+              to="/masuk"
+              className="kala-interactive flex items-center justify-center lg:justify-between gap-2 px-2.5 h-10 rounded-xl text-xs border"
+              style={{
+                backgroundColor: 'var(--raised)',
+                borderColor: 'var(--border)',
+                color: 'var(--secondary)',
+              }}
+              title="Mode pratinjau — Masuk akun"
+            >
+              <span className="hidden lg:inline truncate">Mode pratinjau</span>
+              <span className="inline-flex items-center gap-1 font-medium" style={{ color: 'var(--primary)' }}>
+                <LogIn className="w-4 h-4 lg:w-3.5 lg:h-3.5" strokeWidth={1.6} />
+                <span className="hidden lg:inline">Masuk</span>
+              </span>
+            </Link>
+          ) : (
+            <Link
+              to="/pengaturan"
+              className="kala-interactive flex items-center justify-center lg:justify-start gap-2.5 px-2.5 h-10 rounded-xl text-xs"
+              style={{ backgroundColor: 'var(--raised)', color: 'var(--ink)' }}
+              title={displayName}
+            >
+              <span
+                className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium shrink-0"
+                style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
+              >
+                {initial}
+              </span>
+              <span className="hidden lg:inline truncate font-medium">{displayName}</span>
+            </Link>
+          )}
+
+          <NavLink
+            to="/pengaturan"
+            title="Pengaturan"
+            className="kala-interactive flex items-center justify-center lg:justify-start gap-2.5 h-10 px-2.5 rounded-xl text-sm border"
+            style={({ isActive }) => ({
+              backgroundColor: isActive ? 'var(--raised)' : 'transparent',
+              borderColor: isActive ? 'var(--border)' : 'transparent',
+              color: isActive ? 'var(--ink)' : 'var(--secondary)',
+              fontWeight: isActive ? 500 : 400,
+            })}
+          >
+            <Settings className="w-[18px] h-[18px] shrink-0" style={{ color: 'var(--muted)' }} strokeWidth={1.5} />
+            <span className="hidden lg:inline">Pengaturan</span>
+          </NavLink>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top Utility Header */}
+        <header
+          className="sticky top-0 z-30 border-b backdrop-blur-sm"
+          style={{
+            backgroundColor: isDark ? 'rgba(21, 20, 18, 0.88)' : 'rgba(250, 247, 242, 0.88)',
+            borderColor: 'var(--border)',
+          }}
+        >
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+            {/* Mobile Brand / Avatar */}
+            <div className="flex items-center gap-2.5 min-w-0 md:hidden">
+              <Link to="/" className="flex items-center gap-2">
+                <KalMascot size={24} />
+                <span className="text-base font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
+                  .kala
+                </span>
+              </Link>
+              {sync.mode === 'preview' && (
+                <Link
+                  to="/masuk"
+                  className="text-xs px-2 py-0.5 rounded-md border"
+                  style={{
+                    backgroundColor: 'var(--raised)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--primary)',
+                  }}
+                >
+                  Pratinjau
+                </Link>
+              )}
+            </div>
+
+            {/* Desktop Command Search Trigger */}
+            <div className="hidden md:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onOpenCommandPalette}
+                className="kala-interactive h-10 w-64 lg:w-80 px-3 rounded-xl border flex items-center justify-between text-xs cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--muted)',
+                }}
+              >
+                <span className="flex items-center gap-2">
+                  <Search className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Cari di .kala</span>
+                </span>
+                <kbd
+                  className="font-mono-num text-[11px] px-1.5 py-0.5 rounded border"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--raised)' }}
+                >
+                  Ctrl K
+                </kbd>
+              </button>
+            </div>
+
+            {/* Right Utility Controls */}
+            <div className="flex items-center gap-2 shrink-0">
+              <SyncStatusBadge sync={sync} />
+
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+                className="kala-interactive w-10 h-10 rounded-xl border flex items-center justify-center cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--secondary)',
+                }}
+              >
+                {isDark ? (
+                  <Sun className="w-[18px] h-[18px]" strokeWidth={1.5} />
+                ) : (
+                  <Moon className="w-[18px] h-[18px]" strokeWidth={1.5} />
+                )}
+              </button>
+
+              <NotificationsButton />
+
+              <button
+                type="button"
+                onClick={() => navigate(sync.mode === 'account' ? '/pengaturan' : '/masuk')}
+                aria-label={sync.mode === 'account' ? 'Pengaturan akun' : 'Masuk akun'}
+                className="kala-interactive w-10 h-10 rounded-full border flex items-center justify-center text-xs font-medium cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--ink)',
+                }}
+              >
+                {initial}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Page Container */}
+        <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-safe-dock md:pb-10">
+          {children}
+        </main>
+      </div>
+
+      {/* Mobile Floating Bottom Navigation Bar (< 768px) per PRD Section 5 */}
+      <nav
+        aria-label="Navigasi bawah"
+        className="md:hidden fixed bottom-3 left-3 right-3 z-40 h-16 rounded-2xl px-2 flex items-center justify-around"
+        style={{
+          backgroundColor: 'var(--dock-bg)',
+          color: 'var(--dock-fg)',
+          boxShadow: 'var(--shadow-float)',
+          marginBottom: 'env(safe-area-inset-bottom, 0px)',
+        }}
+      >
+        <NavLink
+          to="/"
+          end
+          aria-label="Beranda"
+          className="w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
+          style={({ isActive }) => ({
+            backgroundColor: isActive ? 'rgba(255,255,255,0.14)' : 'transparent',
+            opacity: isActive ? 1 : 0.72,
+          })}
+        >
+          <Home className="w-[18px] h-[18px]" strokeWidth={1.6} />
+          <span className="text-[10px]">Beranda</span>
+        </NavLink>
+
+        <NavLink
+          to="/kesehatan"
+          aria-label="Kesehatan"
+          className="w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
+          style={({ isActive }) => ({
+            backgroundColor: isActive ? 'rgba(255,255,255,0.14)' : 'transparent',
+            opacity: isActive ? 1 : 0.72,
+          })}
+        >
+          <Activity className="w-[18px] h-[18px]" strokeWidth={1.6} />
+          <span className="text-[10px]">Gerak</span>
+        </NavLink>
+
+        <button
+          type="button"
+          onClick={() => onOpenQuickRecord()}
+          aria-label="Catat cepat"
+          className="kala-interactive w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer"
+          style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
+        >
+          <Plus className="w-5 h-5" strokeWidth={2} />
+        </button>
+
+        <NavLink
+          to="/keuangan"
+          aria-label="Keuangan"
+          className="w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5"
+          style={({ isActive }) => ({
+            backgroundColor: isActive ? 'rgba(255,255,255,0.14)' : 'transparent',
+            opacity: isActive ? 1 : 0.72,
+          })}
+        >
+          <Wallet className="w-[18px] h-[18px]" strokeWidth={1.6} />
+          <span className="text-[10px]">Uang</span>
+        </NavLink>
+
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          aria-label="Menu lainnya"
+          className="w-12 h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer"
+          style={{
+            backgroundColor: moreOpen ? 'rgba(255,255,255,0.14)' : 'transparent',
+            opacity: moreOpen ? 1 : 0.72,
+          }}
+        >
+          <LayoutGrid className="w-[18px] h-[18px]" strokeWidth={1.6} />
+          <span className="text-[10px]">Lainnya</span>
+        </button>
+      </nav>
+
+      {/* Mobile "Lainnya" Bottom Sheet */}
+      {moreOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 flex items-end"
+          style={{ backgroundColor: 'rgba(20, 18, 28, 0.45)' }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMoreOpen(false);
+          }}
+        >
+          <div
+            className="w-full rounded-t-3xl border-t p-5 space-y-4"
+            style={{
+              backgroundColor: 'var(--surface)',
+              borderColor: 'var(--border-strong)',
+              paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
+                Semua modul .kala
+              </span>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(false)}
+                aria-label="Tutup menu"
+                className="w-9 h-9 rounded-xl flex items-center justify-center"
+                style={{ backgroundColor: 'var(--raised)', color: 'var(--secondary)' }}
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {MORE_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="kala-interactive min-h-12 px-3.5 py-2.5 rounded-xl border flex items-center gap-2.5 text-sm"
+                    style={{
+                      backgroundColor: 'var(--raised)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--ink)',
+                    }}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" style={{ color: 'var(--primary)' }} strokeWidth={1.5} />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+
+              {sync.mode === 'preview' && (
+                <Link
+                  to="/masuk"
+                  className="kala-interactive min-h-12 px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 text-sm font-medium"
+                  style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
+                >
+                  <LogIn className="w-4 h-4 shrink-0" strokeWidth={1.6} />
+                  <span>Masuk / Daftar</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

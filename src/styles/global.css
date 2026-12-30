@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    height: auto;
+    scroll-behavior: auto !important;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+.app-root-clip {
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Specific transitions only — never transition-all */
+.kala-interactive {
+  transition:
+    background-color 160ms var(--ease-kala),
+    border-color 160ms var(--ease-kala),
+    color 160ms var(--ease-kala),
+    opacity 160ms var(--ease-kala),
+    transform 140ms var(--ease-kala);
+}
+
+.kala-interactive:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.kala-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.kala-input {
+  background-color: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  transition: border-color 150ms var(--ease-kala), background-color 150ms var(--ease-kala);
+}
+
+.kala-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.kala-input::placeholder {
+  color: var(--muted);
+}
+
+/* Safe area bottom padding for mobile floating dock */
+.pb-safe-dock {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

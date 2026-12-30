@@ -1,0 +1,258 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  name         String
+  passwordHash String?
+  googleId     String?   @unique
+  timezone     String    @default("Asia/Jakarta")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  categories         Category[]
+  transactions       Transaction[]
+  budgets            Budget[]
+  workouts           Workout[]
+  workoutGoals       WorkoutGoal[]
+  events             Event[]
+  notes              Note[]
+  habits             Habit[]
+  habitLogs          HabitLog[]
+  books              Book[]
+  readingLogs        ReadingLog[]
+  importantInfos     ImportantInfo[]
+  pushSubscriptions  PushSubscription[]
+  processedMutations ProcessedMutation[]
+}
+
+model Category {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid
+  name      String
+  type      String    // "expense" | "income"
+  icon      String    @default("tag")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model Transaction {
+  id         String    @id @db.Uuid
+  userId     String    @db.Uuid
+  type       String    // "expense" | "income"
+  amount     Int       // integer Rupiah
+  categoryId String    @db.Uuid
+  date       String    // YYYY-MM-DD (Asia/Jakarta date)
+  time       String?   // HH:mm for Linimasa chronological rail
+  note       String    @default("")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@index([userId, updatedAt])
+}
+
+model Budget {
+  id         String    @id @db.Uuid
+  userId     String    @db.Uuid
+  month      String    // YYYY-MM
+  amount     Int       // integer Rupiah
+  categoryId String?   @db.Uuid
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, month])
+  @@index([userId, updatedAt])
+}
+
+model Workout {
+  id          String    @id @db.Uuid
+  userId      String    @db.Uuid
+  sport       String
+  durationMin Int
+  distanceM   Int?
+  date        String    // YYYY-MM-DD
+  time        String?   // HH:mm
+  note        String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@index([userId, updatedAt])
+}
+
+model WorkoutGoal {
+  id              String    @id @db.Uuid
+  userId          String    @db.Uuid
+  sessionsPerWeek Int       @default(3)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model Event {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid
+  title     String
+  startAt   DateTime
+  endAt     DateTime?
+  location  String    @default("")
+  remindAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startAt])
+  @@index([userId, updatedAt])
+}
+
+model Note {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid
+  title     String    @default("")
+  body      String    @default("")
+  color     String    @default("default")
+  pinned    Boolean   @default(false)
+  archived  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model Habit {
+  id         String    @id @db.Uuid
+  userId     String    @db.Uuid
+  name       String
+  icon       String    @default("check-circle")
+  activeDays Int[]     // 1=Sen .. 7=Min (ISO weekday)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model HabitLog {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid
+  habitId   String    @db.Uuid
+  date      String    // YYYY-MM-DD
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, habitId, date])
+  @@index([userId, date])
+  @@index([userId, updatedAt])
+}
+
+model Book {
+  id          String    @id @db.Uuid
+  userId      String    @db.Uuid
+  title       String
+  author      String    @default("")
+  totalPages  Int
+  currentPage Int       @default(0)
+  status      String    @default("reading") // "want" | "reading" | "finished"
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model ReadingLog {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid
+  bookId    String    @db.Uuid
+  page      Int
+  date      String    // YYYY-MM-DD
+  time      String?   // HH:mm
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@index([userId, updatedAt])
+}
+
+model ImportantInfo {
+  id         String    @id @db.Uuid
+  userId     String    @db.Uuid
+  ciphertext String    // AES-GCM base64 payload (title, content, category, dueDate encrypted client-side)
+  iv         String    // 96-bit base64 IV
+  salt       String    // PBKDF2 base64 salt
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model PushSubscription {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  endpoint  String    @unique
+  keys      Json
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ProcessedMutation {
+  mutationId String   @id @db.Uuid
+  userId     String   @db.Uuid
+  entity     String
+  appliedAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, appliedAt])
+}
