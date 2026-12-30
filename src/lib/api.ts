@@ -1,4 +1,4 @@
-import type { SyncMutation, SyncPullPayload, UserProfile } from '@shared/schemas';
+import type { GenderPreference, SyncMutation, SyncPullPayload, UserProfile } from '@shared/schemas';
 
 export class ApiError extends Error {
   status: number;
@@ -26,7 +26,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  register(payload: { email: string; name: string; password: string; timezone?: string }) {
+  register(payload: {
+    email: string;
+    name: string;
+    password: string;
+    timezone?: string;
+    gender?: GenderPreference;
+    enableMenstrualCalendar?: boolean;
+    enableVitalityTracker?: boolean;
+  }) {
     return request<{ user: UserProfile }>('/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -52,7 +60,13 @@ export const api = {
     return request<{ user: UserProfile }>('/me', { method: 'GET' });
   },
 
-  updateMe(payload: { name?: string; timezone?: string }) {
+  updateMe(payload: {
+    name?: string;
+    timezone?: string;
+    gender?: GenderPreference;
+    enableMenstrualCalendar?: boolean;
+    enableVitalityTracker?: boolean;
+  }) {
     return request<{ user: UserProfile }>('/me', {
       method: 'PATCH',
       body: JSON.stringify(payload),

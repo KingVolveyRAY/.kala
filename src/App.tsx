@@ -18,6 +18,7 @@ import {
   subscribeSyncState,
   type SyncStateSnapshot,
 } from '@/lib/sync-engine';
+import { useFeaturePreferences } from '@/lib/preferences';
 import { useTheme } from '@/lib/theme';
 
 const BerandaPage = lazy(() => import('@/pages/BerandaPage'));
@@ -29,6 +30,8 @@ const CatatanPage = lazy(() => import('@/pages/CatatanPage'));
 const KebiasaanPage = lazy(() => import('@/pages/KebiasaanPage'));
 const BukuPage = lazy(() => import('@/pages/BukuPage'));
 const InfoPentingPage = lazy(() => import('@/pages/InfoPentingPage'));
+const SiklusPage = lazy(() => import('@/pages/SiklusPage'));
+const VitalitasPage = lazy(() => import('@/pages/VitalitasPage'));
 const PengaturanPage = lazy(() => import('@/pages/PengaturanPage'));
 const MasukPage = lazy(() => import('@/pages/MasukPage'));
 
@@ -59,6 +62,7 @@ function AppWorkspace() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [ready, setReady] = useState(false);
   const [sync, setSync] = useState<SyncStateSnapshot>(() => getSyncState());
+  const featurePrefs = useFeaturePreferences(sync);
   const { preference, isDark, setPreference, toggleLightDark } = useTheme();
 
   const [quickOpen, setQuickOpen] = useState(false);
@@ -99,6 +103,7 @@ function AppWorkspace() {
     <SmoothScrollProvider>
       <AppShell
         sync={sync}
+        featurePrefs={featurePrefs}
         isDark={isDark}
         onToggleTheme={toggleLightDark}
         onOpenQuickRecord={handleOpenQuickRecord}
@@ -114,6 +119,7 @@ function AppWorkspace() {
                 element={
                   <BerandaPage
                     sync={sync}
+                    featurePrefs={featurePrefs}
                     isDark={isDark}
                     celebrateKey={celebrateKey}
                     onOpenQuickRecord={handleOpenQuickRecord}
@@ -131,6 +137,8 @@ function AppWorkspace() {
               <Route path="/kebiasaan" element={<KebiasaanPage />} />
               <Route path="/buku" element={<BukuPage />} />
               <Route path="/info" element={<InfoPentingPage />} />
+              <Route path="/siklus" element={<SiklusPage sync={sync} />} />
+              <Route path="/vitalitas" element={<VitalitasPage sync={sync} />} />
               <Route
                 path="/pengaturan"
                 element={
@@ -166,6 +174,7 @@ function AppWorkspace() {
           onOpenQuickRecord={(tp) => handleOpenQuickRecord(tp)}
           isDark={isDark}
           onToggleTheme={toggleLightDark}
+          featurePrefs={featurePrefs}
         />
       </AppShell>
     </SmoothScrollProvider>

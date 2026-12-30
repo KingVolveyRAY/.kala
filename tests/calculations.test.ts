@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  analyzeMenstrualCycles,
   buildDailyTimeline,
   calculateBookPercent,
   calculateHabitStreak,
   clampBookPage,
+  computeDailyVitalityScore,
   evaluateMonthlyBudget,
   formatRupiah,
   getWeekRangeMonSun,
+  summarizeVitalityWeek,
   summarizeWeeklyWorkouts,
 } from '../shared/calculations';
 import { hashPassword, verifyPassword } from '../server/auth';
-import type { BudgetRecord, TransactionRecord, WorkoutRecord } from '../shared/schemas';
+import type { BudgetRecord, TransactionRecord, VitalityLogRecord, WorkoutRecord } from '../shared/schemas';
 
 const now = '2026-12-31T05:00:00.000Z';
 
@@ -210,5 +213,83 @@ describe('Argon2id Password Security (PRD 12)', () => {
     expect(hashed.startsWith('argon2id$')).toBe(true);
     expect(verifyPassword('rahasia-kala-2026', hashed)).toBe(true);
     expect(verifyPassword('kata-sandi-salah', hashed)).toBe(false);
+  });
+});
+
+describe('Opt-in Menstrual Cycle Analysis', () => {
+  it('groups episodes, computes real average cycle length, and predicts next period & ovulation', () => {
+    const logs = [
+      // Cycle 1: 2026-10-01 .. 2026-10-05 (5 days)
+      { date: '2026-10-01', deletedAt: null },
+      { date: '2026-10-02', deletedAt: null },
+      { date: '2026-10-03', deletedAt: null },
+      { date: '2026-10-04', deletedAt: null },
+      { date: '2026-10-05', deletedAt: null },
+      // Cycle 2: 2026-10-30 .. 2026-11-03 (29-day cycle, 5 days)
+      { date: '2026-10-30', deletedAt: null },
+      { date: '2026-10-31', deletedAt: null },
+      { date: '2026-11-01', deletedAt: null },
+      { date: '2026-11-02', deletedAt: null },
+      { date: '2026-11-03', deletedAt: null },
+    ];
+
+    const summary = analyzeMenstrualCycles(logs, '2026-11-15');
+    expect(summary.episodes).toHaveLength(2);
+    expect(summary.averageCycleLength).toBe(29);
+    expect(summary.averagePeriodLength).toBe(5);
+    expect(summary.nextPeriodStart).toBe('2026-11-28');
+    expect(summary.ovulationDate).toBe('2026-11-14');
+    expect(summary.currentPhase).toBe('masa-subur');
+    expect(summary.daysUntilNextPeriod).toBe(13);
+  });
+});
+
+describe('Opt-in Vitality & Strength Summary', () => {
+  it('computes composite daily vitality score and Mon-Sun weekly averages with PRs', () => {
+    const perfect = computeDailyVitalityScore({
+      energyLevel: 5,
+      sleepMinutes: 480,
+      waterGlasses: 8,
+      recoveryScore: 5,
+    });
+    expect(perfect).toBe(100);
+
+    const logs: VitalityLogRecord[] = [
+      {
+        id: '00000000-0000-4000-8000-000000000201',
+        date: '2026-12-30',
+        energyLevel: 4,
+        sleepMinutes: 450,
+        waterGlasses: 8,
+        recoveryScore: 4,
+        trainingFocus: 'Push (Dada & Bahu)',
+        prHighlight: 'Bench press 65kg x 8',
+        note: '',
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      },
+      {
+        id: '00000000-0000-4000-8000-000000000202',
+        date: '2026-12-31',
+        energyLevel: 5,
+        sleepMinutes: 480,
+        waterGlasses: 8,
+        recoveryScore: 5,
+        trainingFocus: 'Pull (Punggung & Bisep)',
+        prHighlight: 'Pull-up 12 rep',
+        note: '',
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      },
+    ];
+
+    const summary = summarizeVitalityWeek(logs, '2026-12-31');
+    expect(summary.loggedDays).toBe(2);
+    expect(summary.streakDays).toBe(2);
+    expect(summary.avgEnergy).toBe(4.5);
+    expect(summary.recentPRs).toHaveLength(2);
+    expect(summary.recentPRs[0].pr).toBe('Pull-up 12 rep');
   });
 });

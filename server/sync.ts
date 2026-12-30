@@ -8,11 +8,14 @@ import {
   habitLogSchema,
   habitSchema,
   importantInfoSchema,
+  menstrualLogSchema,
   noteSchema,
   readingLogSchema,
   transactionSchema,
+  vitalityLogSchema,
   workoutGoalSchema,
   workoutSchema,
+  type MenstrualFlow,
   type SyncMutation,
   type SyncPullPayload,
 } from '../shared/schemas.js';
@@ -404,6 +407,115 @@ export async function applySyncMutations(
             }
             break;
           }
+
+          case 'menstrualLog': {
+            const existing = await tx.menstrualLog.findUnique({ where: { id: recordId }, select: { userId: true } });
+            if (existing && existing.userId !== userId) throw new Error('FORBIDDEN_OWNER');
+            if (isDelete) {
+              if (existing) await tx.menstrualLog.update({ where: { id: recordId }, data: { deletedAt, updatedAt: now } });
+            } else {
+              const p = menstrualLogSchema.parse(m.data);
+              const byDate = await tx.menstrualLog.findUnique({
+                where: { userId_date: { userId, date: p.date } },
+              });
+              if (byDate) {
+                await tx.menstrualLog.update({
+                  where: { id: byDate.id },
+                  data: {
+                    flow: p.flow,
+                    symptoms: p.symptoms,
+                    mood: p.mood,
+                    note: p.note,
+                    deletedAt: null,
+                    updatedAt: now,
+                  },
+                });
+              } else {
+                await tx.menstrualLog.upsert({
+                  where: { id: p.id },
+                  create: {
+                    id: p.id,
+                    userId,
+                    date: p.date,
+                    flow: p.flow,
+                    symptoms: p.symptoms,
+                    mood: p.mood,
+                    note: p.note,
+                    deletedAt: null,
+                  },
+                  update: {
+                    date: p.date,
+                    flow: p.flow,
+                    symptoms: p.symptoms,
+                    mood: p.mood,
+                    note: p.note,
+                    deletedAt: null,
+                    updatedAt: now,
+                  },
+                });
+              }
+            }
+            break;
+          }
+
+          case 'vitalityLog': {
+            const existing = await tx.vitalityLog.findUnique({ where: { id: recordId }, select: { userId: true } });
+            if (existing && existing.userId !== userId) throw new Error('FORBIDDEN_OWNER');
+            if (isDelete) {
+              if (existing) await tx.vitalityLog.update({ where: { id: recordId }, data: { deletedAt, updatedAt: now } });
+            } else {
+              const p = vitalityLogSchema.parse(m.data);
+              const byDate = await tx.vitalityLog.findUnique({
+                where: { userId_date: { userId, date: p.date } },
+              });
+              if (byDate) {
+                await tx.vitalityLog.update({
+                  where: { id: byDate.id },
+                  data: {
+                    energyLevel: p.energyLevel,
+                    sleepMinutes: p.sleepMinutes,
+                    waterGlasses: p.waterGlasses,
+                    recoveryScore: p.recoveryScore,
+                    trainingFocus: p.trainingFocus,
+                    prHighlight: p.prHighlight,
+                    note: p.note,
+                    deletedAt: null,
+                    updatedAt: now,
+                  },
+                });
+              } else {
+                await tx.vitalityLog.upsert({
+                  where: { id: p.id },
+                  create: {
+                    id: p.id,
+                    userId,
+                    date: p.date,
+                    energyLevel: p.energyLevel,
+                    sleepMinutes: p.sleepMinutes,
+                    waterGlasses: p.waterGlasses,
+                    recoveryScore: p.recoveryScore,
+                    trainingFocus: p.trainingFocus,
+                    prHighlight: p.prHighlight,
+                    note: p.note,
+                    deletedAt: null,
+                  },
+                  update: {
+                    date: p.date,
+                    energyLevel: p.energyLevel,
+                    sleepMinutes: p.sleepMinutes,
+                    waterGlasses: p.waterGlasses,
+                    recoveryScore: p.recoveryScore,
+                    trainingFocus: p.trainingFocus,
+                    prHighlight: p.prHighlight,
+                    note: p.note,
+                    deletedAt: null,
+                    updatedAt: now,
+                  },
+                });
+              }
+            }
+            break;
+          }
         }
 
         await tx.processedMutation.create({
@@ -453,6 +565,8 @@ export async function pullSyncChanges(
     books,
     readingLogs,
     importantInfos,
+    menstrualLogs,
+    vitalityLogs,
   ] = await Promise.all([
     prisma.category.findMany({ where }),
     prisma.transaction.findMany({ where }),
@@ -466,6 +580,8 @@ export async function pullSyncChanges(
     prisma.book.findMany({ where }),
     prisma.readingLog.findMany({ where }),
     prisma.importantInfo.findMany({ where }),
+    prisma.menstrualLog.findMany({ where }),
+    prisma.vitalityLog.findMany({ where }),
   ]);
 
   return {
@@ -491,6 +607,11 @@ export async function pullSyncChanges(
       book: books.map((r) => ({ ...serializeCommon(r), status: r.status as 'want' | 'reading' | 'finished' })),
       readingLog: readingLogs.map((r) => serializeCommon(r)),
       importantInfo: importantInfos.map((r) => serializeCommon(r)),
+      menstrualLog: menstrualLogs.map((r) => ({
+        ...serializeCommon(r),
+        flow: r.flow as MenstrualFlow,
+      })),
+      vitalityLog: vitalityLogs.map((r) => serializeCommon(r)),
     },
   };
 }

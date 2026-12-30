@@ -9,15 +9,18 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  email        String    @unique
-  name         String
-  passwordHash String?
-  googleId     String?   @unique
-  timezone     String    @default("Asia/Jakarta")
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  deletedAt    DateTime?
+  id                      String    @id @default(uuid()) @db.Uuid
+  email                   String    @unique
+  name                    String
+  passwordHash            String?
+  googleId                String?   @unique
+  timezone                String    @default("Asia/Jakarta")
+  gender                  String    @default("unspecified") // "unspecified" | "female" | "male"
+  enableMenstrualCalendar Boolean   @default(false)
+  enableVitalityTracker   Boolean   @default(false)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+  deletedAt               DateTime?
 
   categories         Category[]
   transactions       Transaction[]
@@ -31,6 +34,8 @@ model User {
   books              Book[]
   readingLogs        ReadingLog[]
   importantInfos     ImportantInfo[]
+  menstrualLogs      MenstrualLog[]
+  vitalityLogs       VitalityLog[]
   pushSubscriptions  PushSubscription[]
   processedMutations ProcessedMutation[]
 }
@@ -229,6 +234,47 @@ model ImportantInfo {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, updatedAt])
+}
+
+model MenstrualLog {
+  id        String    @id @db.Uuid
+  userId    String    @db.Uuid
+  date      String    // YYYY-MM-DD
+  flow      String    @default("medium") // "spotting" | "light" | "medium" | "heavy"
+  symptoms  String[]
+  mood      String    @default("tenang")
+  note      String    @default("")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@index([userId, updatedAt])
+}
+
+model VitalityLog {
+  id            String    @id @db.Uuid
+  userId        String    @db.Uuid
+  date          String    // YYYY-MM-DD
+  energyLevel   Int       @default(3) // 1..5
+  sleepMinutes  Int       @default(450) // e.g. 450 = 7.5 hours
+  waterGlasses  Int       @default(0) // target 8 glasses
+  recoveryScore Int       @default(3) // 1..5
+  trainingFocus String    @default("")
+  prHighlight   String    @default("")
+  note          String    @default("")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
   @@index([userId, updatedAt])
 }
 

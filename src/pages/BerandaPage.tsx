@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import {
+  analyzeMenstrualCycles,
   buildDailyTimeline,
   calculateBookPercent,
   evaluateMonthlyBudget,
@@ -14,6 +15,7 @@ import {
   formatRupiah,
   getIsoWeekday,
   getWeekRangeMonSun,
+  summarizeVitalityWeek,
   summarizeWeeklyWorkouts,
   type TimelineModule,
 } from '@shared/calculations';
@@ -35,6 +37,7 @@ import { KalMascot } from '@/components/KalMascot';
 import { AliveCardBuddy } from '@/components/AliveIcons';
 import { SplitWordTitle } from '@/components/SplitWordTitle';
 import type { QuickRecordType } from '@/components/QuickRecordModal';
+import type { FeaturePreferences } from '@/lib/preferences';
 import type { SyncStateSnapshot } from '@/lib/sync-engine';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -63,6 +66,7 @@ const MODULE_BG: Record<TimelineModule, string> = {
 
 interface BerandaPageProps {
   sync: SyncStateSnapshot;
+  featurePrefs: FeaturePreferences;
   isDark: boolean;
   celebrateKey: number;
   onOpenQuickRecord: (type?: QuickRecordType, date?: string) => void;
@@ -70,6 +74,7 @@ interface BerandaPageProps {
 
 export default function BerandaPage({
   sync,
+  featurePrefs,
   isDark,
   celebrateKey,
   onOpenQuickRecord,
@@ -91,6 +96,26 @@ export default function BerandaPage({
   const habitLogs = useLiveQuery(() => db.habitLogs.toArray(), [], []);
   const books = useLiveQuery(() => db.books.toArray(), [], []);
   const readingLogs = useLiveQuery(() => db.readingLogs.toArray(), [], []);
+  const menstrualLogs = useLiveQuery(
+    () => (featurePrefs.enableMenstrualCalendar ? db.menstrualLogs.toArray() : []),
+    [featurePrefs.enableMenstrualCalendar],
+    []
+  );
+  const vitalityLogs = useLiveQuery(
+    () => (featurePrefs.enableVitalityTracker ? db.vitalityLogs.toArray() : []),
+    [featurePrefs.enableVitalityTracker],
+    []
+  );
+
+  const cycleSummary = useMemo(
+    () => (featurePrefs.enableMenstrualCalendar ? analyzeMenstrualCycles(menstrualLogs, today) : null),
+    [featurePrefs.enableMenstrualCalendar, menstrualLogs, today]
+  );
+
+  const vitalitySummary = useMemo(
+    () => (featurePrefs.enableVitalityTracker ? summarizeVitalityWeek(vitalityLogs, today) : null),
+    [featurePrefs.enableVitalityTracker, vitalityLogs, today]
+  );
 
   // GSAP ScrollTrigger subtle section reveal (StrictMode-safe, separate wrapper from Motion elements)
   useGSAP(
@@ -639,6 +664,99 @@ export default function BerandaPage({
           </Link>
         </motion.div>
       </section>
+
+      {/* OPT-IN SPECIAL MODULES STRIP (Strictly hidden unless enabled via Masuk / Pengaturan) */}
+      {(featurePrefs.enableMenstrualCalendar || featurePrefs.enableVitalityTracker) && (
+        <section
+          className={`grid grid-cols-1 ${
+            featurePrefs.enableMenstrualCalendar && featurePrefs.enableVitalityTracker
+              ? 'md:grid-cols-2'
+              : ''
+          } gap-4`}
+        >
+          {featurePrefs.enableMenstrualCalendar && cycleSummary && (
+            <motion.div
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.99 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            >
+              <Link
+                to="/siklus"
+                className="group rounded-2xl p-4 sm:p-5 border flex items-center justify-between gap-4 transition-[border-color,box-shadow] duration-200 hover:shadow-sm"
+                style={{
+                  backgroundColor: 'var(--mod-siklus-bg)',
+                  borderColor: 'var(--mod-siklus-border)',
+                  color: 'var(--mod-siklus-ink)',
+                }}
+              >
+                <div className="min-w-0 space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--mod-siklus-dot)' }} />
+                    Kalender Menstruasi · Privat
+                  </span>
+                  <div className="text-base sm:text-lg font-medium tracking-tight">
+                    {cycleSummary.nextPeriodStart
+                      ? cycleSummary.daysUntilNextPeriod !== null && cycleSummary.daysUntilNextPeriod > 0
+                        ? `Prediksi haid ${cycleSummary.daysUntilNextPeriod} hari lagi`
+                        : cycleSummary.daysUntilNextPeriod === 0
+                          ? 'Diperkirakan mulai hari ini'
+                          : `Hari siklus ke-${cycleSummary.currentCycleDay ?? 1}`
+                      : 'Catat siklus menstruasi pertamamu'}
+                  </div>
+                  <p className="text-xs opacity-85 truncate">
+                    {cycleSummary.nextPeriodStart
+                      ? `Sekitar ${formatShortDateId(cycleSummary.nextPeriodStart)} · Rata-rata ${cycleSummary.averageCycleLength} hari`
+                      : 'Ketuk untuk menandai tanggal, gejala, dan prediksi otomatis'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <AliveCardBuddy kind="cycle" size={44} />
+                  <ArrowUpRight className="w-4 h-4 opacity-75" strokeWidth={1.5} />
+                </div>
+              </Link>
+            </motion.div>
+          )}
+
+          {featurePrefs.enableVitalityTracker && vitalitySummary && (
+            <motion.div
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.99 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            >
+              <Link
+                to="/vitalitas"
+                className="group rounded-2xl p-4 sm:p-5 border flex items-center justify-between gap-4 transition-[border-color,box-shadow] duration-200 hover:shadow-sm"
+                style={{
+                  backgroundColor: 'var(--mod-vitalitas-bg)',
+                  borderColor: 'var(--mod-vitalitas-border)',
+                  color: 'var(--mod-vitalitas-ink)',
+                }}
+              >
+                <div className="min-w-0 space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--mod-vitalitas-dot)' }} />
+                    Vitalitas &amp; Latihan
+                  </span>
+                  <div className="text-base sm:text-lg font-medium tracking-tight font-mono-num">
+                    {vitalitySummary.loggedDays > 0
+                      ? `Skor ${vitalitySummary.vitalityScore}/100 · Tidur ${vitalitySummary.avgSleepHours.toFixed(1).replace('.', ',')} jam`
+                      : 'Mulai check-in vitalitas hari ini'}
+                  </div>
+                  <p className="text-xs opacity-85 truncate">
+                    {vitalitySummary.loggedDays > 0
+                      ? `Hidrasi ${vitalitySummary.avgWaterGlasses.toFixed(1).replace('.', ',')}/8 gelas · Streak ${vitalitySummary.streakDays} hari`
+                      : 'Pantau energi, tidur, hidrasi 2L, latihan kekuatan & PR'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <AliveCardBuddy kind="vitality" size={44} />
+                  <ArrowUpRight className="w-4 h-4 opacity-75" strokeWidth={1.5} />
+                </div>
+              </Link>
+            </motion.div>
+          )}
+        </section>
+      )}
 
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

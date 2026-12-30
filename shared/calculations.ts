@@ -4,9 +4,11 @@ import type {
   EventRecord,
   HabitLogRecord,
   HabitRecord,
+  MenstrualLogRecord,
   NoteRecord,
   ReadingLogRecord,
   TransactionRecord,
+  VitalityLogRecord,
   WorkoutRecord,
 } from './schemas.js';
 
@@ -398,4 +400,261 @@ export function buildDailyTimeline(params: {
 
   // Sort newest first per PRD 6.2
   return items.sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+}
+
+/**
+ * Compute day difference (b - a) in whole days between two YYYY-MM-DD keys.
+ */
+export function diffDays(startKey: string, endKey: string): number {
+  const a = parseDateKey(startKey).getTime();
+  const b = parseDateKey(endKey).getTime();
+  return Math.round((b - a) / 86_400_000);
+}
+
+/**
+ * Opt-in Menstrual Cycle Analysis & Predictions (Private Women's Health Module)
+ */
+export interface MenstrualEpisode {
+  startDate: string;
+  endDate: string;
+  durationDays: number;
+  cycleLengthFromPrev: number | null;
+}
+
+export type MenstrualPhase = 'menstruasi' | 'folikular' | 'masa-subur' | 'luteal' | 'belum-ada-data';
+
+export interface MenstrualCycleSummary {
+  episodes: MenstrualEpisode[];
+  averageCycleLength: number;
+  averagePeriodLength: number;
+  lastPeriodStart: string | null;
+  nextPeriodStart: string | null;
+  nextPeriodEnd: string | null;
+  daysUntilNextPeriod: number | null;
+  ovulationDate: string | null;
+  fertileStart: string | null;
+  fertileEnd: string | null;
+  currentCycleDay: number | null;
+  currentPhase: MenstrualPhase;
+  predictedPeriodDates: string[];
+  fertileDates: string[];
+}
+
+export function analyzeMenstrualCycles(
+  logs: Pick<MenstrualLogRecord, 'date' | 'deletedAt'>[],
+  referenceDate: string
+): MenstrualCycleSummary {
+  const sortedDates = Array.from(
+    new Set(logs.filter((l) => !l.deletedAt).map((l) => l.date))
+  ).sort();
+
+  if (sortedDates.length === 0) {
+    return {
+      episodes: [],
+      averageCycleLength: 28,
+      averagePeriodLength: 5,
+      lastPeriodStart: null,
+      nextPeriodStart: null,
+      nextPeriodEnd: null,
+      daysUntilNextPeriod: null,
+      ovulationDate: null,
+      fertileStart: null,
+      fertileEnd: null,
+      currentCycleDay: null,
+      currentPhase: 'belum-ada-data',
+      predictedPeriodDates: [],
+      fertileDates: [],
+    };
+  }
+
+  // Group dates separated by <= 2 days into contiguous period episodes
+  const rawEpisodes: { startDate: string; endDate: string; durationDays: number }[] = [];
+  for (const date of sortedDates) {
+    const prev = rawEpisodes[rawEpisodes.length - 1];
+    if (!prev || diffDays(prev.endDate, date) > 2) {
+      rawEpisodes.push({ startDate: date, endDate: date, durationDays: 1 });
+    } else {
+      prev.endDate = date;
+      prev.durationDays = diffDays(prev.startDate, date) + 1;
+    }
+  }
+
+  const episodes: MenstrualEpisode[] = rawEpisodes.map((ep, idx) => {
+    const cycleLengthFromPrev =
+      idx > 0 ? diffDays(rawEpisodes[idx - 1].startDate, ep.startDate) : null;
+    return { ...ep, cycleLengthFromPrev };
+  });
+
+  const validCycleGaps = episodes
+    .map((e) => e.cycleLengthFromPrev)
+    .filter((gap): gap is number => gap !== null && gap >= 18 && gap <= 50);
+
+  const averageCycleLength =
+    validCycleGaps.length > 0
+      ? Math.round(validCycleGaps.reduce((s, v) => s + v, 0) / validCycleGaps.length)
+      : 28;
+
+  const validDurations = episodes
+    .map((e) => e.durationDays)
+    .filter((d) => d >= 1 && d <= 12);
+
+  const averagePeriodLength =
+    validDurations.length > 0
+      ? Math.max(3, Math.min(8, Math.round(validDurations.reduce((s, v) => s + v, 0) / validDurations.length)))
+      : 5;
+
+  const latest = episodes[episodes.length - 1];
+  const lastPeriodStart = latest.startDate;
+  const nextPeriodStart = addDays(lastPeriodStart, averageCycleLength);
+  const nextPeriodEnd = addDays(nextPeriodStart, averagePeriodLength - 1);
+  const daysUntilNextPeriod = diffDays(referenceDate, nextPeriodStart);
+
+  const ovulationDate = addDays(nextPeriodStart, -14);
+  const fertileStart = addDays(ovulationDate, -4);
+  const fertileEnd = addDays(ovulationDate, 1);
+
+  const loggedSet = new Set(sortedDates);
+  const cycleDayRaw = diffDays(lastPeriodStart, referenceDate) + 1;
+  const currentCycleDay = cycleDayRaw >= 1 ? cycleDayRaw : null;
+
+  let currentPhase: MenstrualPhase = 'luteal';
+  if (loggedSet.has(referenceDate) || (currentCycleDay !== null && currentCycleDay <= averagePeriodLength && referenceDate <= latest.endDate)) {
+    currentPhase = 'menstruasi';
+  } else if (referenceDate >= fertileStart && referenceDate <= fertileEnd) {
+    currentPhase = 'masa-subur';
+  } else if (referenceDate < fertileStart) {
+    currentPhase = 'folikular';
+  } else {
+    currentPhase = 'luteal';
+  }
+
+  // Build next 2 predicted cycles & fertile windows for monthly calendar shading
+  const predictedPeriodDates: string[] = [];
+  const fertileDates: string[] = [];
+  for (let c = 1; c <= 2; c++) {
+    const start = addDays(lastPeriodStart, averageCycleLength * c);
+    for (let d = 0; d < averagePeriodLength; d++) {
+      const dk = addDays(start, d);
+      if (!loggedSet.has(dk)) predictedPeriodDates.push(dk);
+    }
+    const ov = addDays(start, -14);
+    for (let d = -4; d <= 1; d++) {
+      const fk = addDays(ov, d);
+      if (!loggedSet.has(fk)) fertileDates.push(fk);
+    }
+  }
+
+  return {
+    episodes: [...episodes].reverse(), // newest first for display
+    averageCycleLength,
+    averagePeriodLength,
+    lastPeriodStart,
+    nextPeriodStart,
+    nextPeriodEnd,
+    daysUntilNextPeriod,
+    ovulationDate,
+    fertileStart,
+    fertileEnd,
+    currentCycleDay,
+    currentPhase,
+    predictedPeriodDates,
+    fertileDates,
+  };
+}
+
+/**
+ * Opt-in Vitality & Strength Tracker Summary (Equal Men's / Performance Wellness Module)
+ */
+export interface VitalityWeekSummary {
+  weekStart: string;
+  weekEnd: string;
+  loggedDays: number;
+  avgEnergy: number;
+  avgSleepHours: number;
+  avgWaterGlasses: number;
+  avgRecovery: number;
+  vitalityScore: number; // 0..100
+  streakDays: number;
+  dailyBars: { date: string; score: number; energy: number; water: number; sleepHours: number; focus: string }[];
+  recentPRs: { date: string; focus: string; pr: string }[];
+}
+
+export function computeDailyVitalityScore(
+  log: Pick<VitalityLogRecord, 'energyLevel' | 'sleepMinutes' | 'waterGlasses' | 'recoveryScore'>
+): number {
+  const energyPct = Math.min(1, Math.max(0, log.energyLevel / 5));
+  const sleepPct = Math.min(1, Math.max(0, log.sleepMinutes / 480)); // 8h = 100%
+  const waterPct = Math.min(1, Math.max(0, log.waterGlasses / 8)); // 8 glasses = 100%
+  const recPct = Math.min(1, Math.max(0, log.recoveryScore / 5));
+  return Math.round(energyPct * 30 + sleepPct * 30 + waterPct * 20 + recPct * 20);
+}
+
+export function summarizeVitalityWeek(
+  logs: VitalityLogRecord[],
+  referenceDate: string
+): VitalityWeekSummary {
+  const active = logs.filter((l) => !l.deletedAt);
+  const byDate = new Map(active.map((l) => [l.date, l]));
+  const { start, end, days } = getWeekRangeMonSun(referenceDate);
+  const inWeek = active.filter((l) => l.date >= start && l.date <= end);
+
+  const count = inWeek.length;
+  const avgEnergy = count ? Number((inWeek.reduce((s, l) => s + l.energyLevel, 0) / count).toFixed(1)) : 0;
+  const avgSleepHours = count
+    ? Number((inWeek.reduce((s, l) => s + l.sleepMinutes / 60, 0) / count).toFixed(1))
+    : 0;
+  const avgWaterGlasses = count
+    ? Number((inWeek.reduce((s, l) => s + l.waterGlasses, 0) / count).toFixed(1))
+    : 0;
+  const avgRecovery = count
+    ? Number((inWeek.reduce((s, l) => s + l.recoveryScore, 0) / count).toFixed(1))
+    : 0;
+
+  const vitalityScore = count
+    ? Math.round(inWeek.reduce((s, l) => s + computeDailyVitalityScore(l), 0) / count)
+    : 0;
+
+  // Consecutive check-in streak up to referenceDate (allowing today to be pending)
+  let streakDays = 0;
+  let cursor = referenceDate;
+  for (let i = 0; i < 365; i++) {
+    if (byDate.has(cursor)) {
+      streakDays += 1;
+    } else if (i > 0) {
+      break;
+    }
+    cursor = addDays(cursor, -1);
+  }
+
+  const dailyBars = days.map((date) => {
+    const entry = byDate.get(date);
+    return {
+      date,
+      score: entry ? computeDailyVitalityScore(entry) : 0,
+      energy: entry?.energyLevel ?? 0,
+      water: entry?.waterGlasses ?? 0,
+      sleepHours: entry ? Number((entry.sleepMinutes / 60).toFixed(1)) : 0,
+      focus: entry?.trainingFocus ?? '',
+    };
+  });
+
+  const recentPRs = active
+    .filter((l) => l.prHighlight.trim().length > 0)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 6)
+    .map((l) => ({ date: l.date, focus: l.trainingFocus || 'Latihan', pr: l.prHighlight.trim() }));
+
+  return {
+    weekStart: start,
+    weekEnd: end,
+    loggedDays: count,
+    avgEnergy,
+    avgSleepHours,
+    avgWaterGlasses,
+    avgRecovery,
+    vitalityScore,
+    streakDays,
+    dailyBars,
+    recentPRs,
+  };
 }

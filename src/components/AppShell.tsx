@@ -7,6 +7,7 @@ import { AliveNavIcon, type AliveNavId } from './AliveIcons';
 import { NotificationsButton } from './NotificationsPanel';
 import { PwaUpdateBanner, SyncStatusBadge } from './PwaUpdateBanner';
 import type { QuickRecordType } from './QuickRecordModal';
+import type { FeaturePreferences } from '@/lib/preferences';
 import type { SyncStateSnapshot } from '@/lib/sync-engine';
 
 const NAV_ITEMS: { to: string; label: string; iconId: AliveNavId }[] = [
@@ -33,6 +34,7 @@ const MORE_ITEMS: { to: string; label: string; iconId: AliveNavId }[] = [
 
 interface AppShellProps {
   sync: SyncStateSnapshot;
+  featurePrefs: FeaturePreferences;
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenQuickRecord: (type?: QuickRecordType) => void;
@@ -42,6 +44,7 @@ interface AppShellProps {
 
 export function AppShell({
   sync,
+  featurePrefs,
   isDark,
   onToggleTheme,
   onOpenQuickRecord,
@@ -51,6 +54,18 @@ export function AppShell({
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const specialItems: { to: string; label: string; iconId: AliveNavId }[] = [
+    ...(featurePrefs.enableMenstrualCalendar
+      ? [{ to: '/siklus', label: 'Kalender Siklus', iconId: 'siklus' as const }]
+      : []),
+    ...(featurePrefs.enableVitalityTracker
+      ? [{ to: '/vitalitas', label: 'Vitalitas', iconId: 'vitalitas' as const }]
+      : []),
+  ];
+
+  const visibleNavItems = [...NAV_ITEMS, ...specialItems];
+  const visibleMoreItems = [...specialItems, ...MORE_ITEMS];
 
   useEffect(() => {
     setMoreOpen(false);
@@ -132,7 +147,7 @@ export function AppShell({
 
           {/* Animated Colorful Living Navigation Links */}
           <nav className="space-y-1">
-            {NAV_ITEMS.map((item) => (
+            {visibleNavItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -475,7 +490,7 @@ export function AppShell({
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              {MORE_ITEMS.map((item) => (
+              {visibleMoreItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}

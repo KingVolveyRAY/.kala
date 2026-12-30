@@ -1,12 +1,25 @@
 import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { GenderPreference } from '@shared/schemas';
 import { KalMascot } from '@/components/KalMascot';
+import { AliveNavIcon } from '@/components/AliveIcons';
 import { api } from '@/lib/api';
-import { enterAccountMode, switchToPreviewMode } from '@/lib/sync-engine';
+import { saveFeaturePreferences } from '@/lib/preferences';
+import { enterAccountMode, getSyncState, switchToPreviewMode } from '@/lib/sync-engine';
 
 const KalMascot3D = lazy(() =>
   import('@/components/KalMascot3D').then((m) => ({ default: m.KalMascot3D }))
 );
+
+const GENDER_OPTIONS: {
+  id: GenderPreference;
+  label: string;
+  shortHint: string;
+}[] = [
+  { id: 'unspecified', label: 'Standar', shortHint: 'Semua modul dasar' },
+  { id: 'female', label: 'Perempuan', shortHint: '+ Kalender Menstruasi' },
+  { id: 'male', label: 'Laki-laki', shortHint: '+ Vitalitas & Latihan' },
+];
 
 export default function MasukPage({ isDark = false }: { isDark?: boolean }) {
   const navigate = useNavigate();
@@ -14,8 +27,20 @@ export default function MasukPage({ isDark = false }: { isDark?: boolean }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [gender, setGender] = useState<GenderPreference>('unspecified');
+  const [enableSpecial, setEnableSpecial] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const enableMenstrualCalendar = gender === 'female' && enableSpecial;
+  const enableVitalityTracker = gender === 'male' && enableSpecial;
+
+  const handleSelectGender = (next: GenderPreference) => {
+    setGender(next);
+    if (next !== 'unspecified') {
+      setEnableSpecial(true);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,6 +55,9 @@ export default function MasukPage({ isDark = false }: { isDark?: boolean }) {
               email: email.trim(),
               password,
               timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta',
+              gender,
+              enableMenstrualCalendar,
+              enableVitalityTracker,
             })
           : await api.login({ email: email.trim(), password });
 
@@ -45,6 +73,11 @@ export default function MasukPage({ isDark = false }: { isDark?: boolean }) {
   const handlePreview = async () => {
     setBusy(true);
     await switchToPreviewMode();
+    await saveFeaturePreferences(getSyncState(), {
+      gender,
+      enableMenstrualCalendar,
+      enableVitalityTracker,
+    });
     navigate('/', { replace: true });
   };
 
@@ -154,6 +187,131 @@ export default function MasukPage({ isDark = false }: { isDark?: boolean }) {
               placeholder={tab === 'register' ? 'Minimal 8 karakter' : 'Masukkan kata sandi'}
               className="kala-input w-full h-11 px-3.5 text-sm"
             />
+          </div>
+
+          {/* Optional Profile & Special Feature Discovery (shown on Register & usable for Preview) */}
+          <div
+            className="rounded-2xl border p-3.5 space-y-2.5"
+            style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium" style={{ color: 'var(--ink)' }}>
+                Profil &amp; Fitur Khusus (Opsional)
+              </span>
+              <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
+                {tab === 'login' ? 'Untuk Daftar & Pratinjau' : 'Bisa diubah di Pengaturan'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {GENDER_OPTIONS.map((opt) => {
+                const active = gender === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleSelectGender(opt.id)}
+                    className="kala-interactive px-2 py-2 rounded-xl border text-center cursor-pointer"
+                    style={{
+                      backgroundColor: active
+                        ? opt.id === 'female'
+                          ? 'var(--mod-siklus-bg)'
+                          : opt.id === 'male'
+                            ? 'var(--mod-vitalitas-bg)'
+                            : 'var(--surface)'
+                        : 'var(--surface)',
+                      borderColor: active
+                        ? opt.id === 'female'
+                          ? 'var(--mod-siklus-dot)'
+                          : opt.id === 'male'
+                            ? 'var(--mod-vitalitas-dot)'
+                            : 'var(--primary)'
+                        : 'var(--border)',
+                      color: active
+                        ? opt.id === 'female'
+                          ? 'var(--mod-siklus-ink)'
+                          : opt.id === 'male'
+                            ? 'var(--mod-vitalitas-ink)'
+                            : 'var(--ink)'
+                        : 'var(--secondary)',
+                    }}
+                  >
+                    <div className="text-xs font-semibold">{opt.label}</div>
+                    <div className="text-[10px] opacity-80 leading-tight mt-0.5">{opt.shortHint}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {gender === 'female' && (
+              <div
+                className="rounded-xl border p-3 space-y-2 text-xs"
+                style={{
+                  backgroundColor: 'var(--mod-siklus-bg)',
+                  borderColor: 'var(--mod-siklus-border)',
+                  color: 'var(--mod-siklus-ink)',
+                }}
+              >
+                <div className="flex items-start gap-2.5">
+                  <AliveNavIcon id="siklus" active size={24} />
+                  <div className="space-y-0.5">
+                    <p className="font-semibold">Fitur khusus Perempuan: Kalender Menstruasi</p>
+                    <p className="text-[11px] leading-relaxed opacity-90">
+                      Catat tanggal haid, intensitas aliran, gejala, mood, fase harian, dan prediksi siklus berikutnya
+                      secara privat dan offline-first.
+                    </p>
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-[11px] font-medium cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={enableSpecial}
+                    onChange={(e) => setEnableSpecial(e.target.checked)}
+                    className="accent-[var(--mod-siklus-dot)]"
+                  />
+                  <span>Aktifkan Kalender Menstruasi sekarang</span>
+                </label>
+              </div>
+            )}
+
+            {gender === 'male' && (
+              <div
+                className="rounded-xl border p-3 space-y-2 text-xs"
+                style={{
+                  backgroundColor: 'var(--mod-vitalitas-bg)',
+                  borderColor: 'var(--mod-vitalitas-border)',
+                  color: 'var(--mod-vitalitas-ink)',
+                }}
+              >
+                <div className="flex items-start gap-2.5">
+                  <AliveNavIcon id="vitalitas" active size={24} />
+                  <div className="space-y-0.5">
+                    <p className="font-semibold">Fitur khusus Laki-laki: Vitalitas &amp; Latihan</p>
+                    <p className="text-[11px] leading-relaxed opacity-90">
+                      Pantau skor energi harian, durasi tidur, target hidrasi 2L, fokus latihan kekuatan, Personal
+                      Record (PR), dan pemulihan otot secara privat.
+                    </p>
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-[11px] font-medium cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={enableSpecial}
+                    onChange={(e) => setEnableSpecial(e.target.checked)}
+                    className="accent-[var(--mod-vitalitas-dot)]"
+                  />
+                  <span>Aktifkan Vitalitas &amp; Latihan sekarang</span>
+                </label>
+              </div>
+            )}
+
+            {gender === 'unspecified' && (
+              <p className="text-[11px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+                Secara bawaan modul khusus tidak ditampilkan di depan. Pilih <strong>Perempuan</strong> untuk Kalender
+                Menstruasi atau <strong>Laki-laki</strong> untuk Vitalitas &amp; Latihan — atau atur kapan saja lewat{' '}
+                <strong>Pengaturan</strong>.
+              </p>
+            )}
           </div>
 
           {error && (

@@ -100,6 +100,9 @@
 - **Catatan:** Label warna pastel, sematkan, arsip, pencarian instan offline, dan **simpan otomatis** saat mengetik.
 - **Kebiasaan:** Checklist unik per tanggal, perhitungan **streak** yang mempertahankan hari nonaktif, dan kalender konsistensi **28 hari**.
 - **Buku:** Rak bacaan (`ingin dibaca`, `sedang dibaca`, `selesai`), validasi halaman `<= totalPages`, progres persentase, dan riwayat baca per tanggal.
+- **Modul Khusus Opsional (Privat & Tersembunyi Bawaan):** Dapat dipilih saat pendaftaran/pratinjau atau dinyalakan kapan saja lewat **Pengaturan**:
+  - **Kalender Menstruasi (Perempuan):** Catat tanggal haid, intensitas aliran, gejala, mood, fase harian, dan prediksi siklus otomatis secara privat.
+  - **Vitalitas & Latihan (Laki-laki):** Pantau skor energi harian, durasi tidur, target hidrasi 2L, fokus latihan kekuatan, Personal Record (PR), dan skor pemulihan otot.
 - **Pintasan Keyboard & Notifikasi:** Command Palette **`Ctrl+K`**, Catat Cepat **`N`**, lonceng notifikasi in-app (anggaran, agenda, kebiasaan), dan opt-in pengingat browser.
 
 ---

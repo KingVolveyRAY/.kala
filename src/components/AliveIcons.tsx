@@ -10,6 +10,8 @@ export type AliveNavId =
   | 'kebiasaan'
   | 'buku'
   | 'info'
+  | 'siklus'
+  | 'vitalitas'
   | 'pengaturan';
 
 interface AliveNavIconProps {
@@ -193,6 +195,52 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
         </svg>
       );
 
+    case 'siklus':
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
+          {/* Calm rose blossom droplet with tiny crescent highlight */}
+          <path
+            d="M14 4.2C14 4.2 6.5 12.2 6.5 17.5a7.5 7.5 0 0 0 15 0C21.5 12.2 14 4.2 14 4.2z"
+            fill="#F8CBD6"
+            stroke="#23213A"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+            className="alive-heartbeat"
+          />
+          <circle cx="21" cy="7.5" r="2" fill="#FFE4A1" stroke="#23213A" strokeWidth="1.2" className="alive-coin" />
+          <g className="alive-blink">
+            <circle cx="11.5" cy="17.2" r="1.1" fill="#23213A" />
+            <circle cx="16.5" cy="17.2" r="1.1" fill="#23213A" />
+          </g>
+          <path d="M12.7 19.7c.7.6 1.9.6 2.6 0" stroke="#7A243B" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'vitalitas':
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={cls} aria-hidden="true">
+          {/* Grounded emerald-teal energy badge */}
+          <rect
+            x="4.5"
+            y="4.5"
+            width="19"
+            height="19"
+            rx="6"
+            fill="#BFE4DC"
+            stroke="#23213A"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M15.4 7.8 10 15h4.2l-1.4 5.2L18.2 13h-4.2l1.4-5.2z"
+            fill="#FFE4A1"
+            stroke="#23213A"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+            className="alive-check"
+          />
+        </svg>
+      );
+
     case 'pengaturan':
     default:
       return (
@@ -206,7 +254,7 @@ export function AliveNavIcon({ id, active = false, size = 22 }: AliveNavIconProp
   }
 }
 
-export type CardBuddyKind = 'wallet' | 'heart' | 'book' | 'note' | 'agenda' | 'habit';
+export type CardBuddyKind = 'wallet' | 'heart' | 'book' | 'note' | 'agenda' | 'habit' | 'cycle' | 'vitality';
 
 interface AliveCardBuddyProps {
   kind: CardBuddyKind;
@@ -358,6 +406,65 @@ export function AliveCardBuddy({ kind, size = 46, style }: AliveCardBuddyProps) 
             <circle cx="29" cy="25" r="2.1" fill="#23213A" />
           </g>
           <path d="M21.5 29.5c1.3 1.4 3.7 1.4 5 0" stroke="#23213A" strokeWidth="1.9" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'cycle':
+      return (
+        <svg width={size} height={size} viewBox="0 0 56 56" fill="none" className="alive-buddy shrink-0" style={style} aria-hidden="true">
+          {/* Floating warm moon sparkle */}
+          <circle cx="42" cy="13" r="4.5" fill="#FFE4A1" stroke="#23213A" strokeWidth="1.8" className="alive-coin-float" />
+          {/* Blossom droplet */}
+          <g className="alive-heartbeat">
+            <path
+              d="M27 8C27 8 11 23.2 11 33.5C11 42.3 18.2 49 27 49C35.8 49 43 42.3 43 33.5C43 23.2 27 8 27 8Z"
+              fill="#F8BBD0"
+              stroke="#23213A"
+              strokeWidth="2.3"
+              strokeLinejoin="round"
+            />
+            <path d="M18.5 28c1.2-3 3.2-6 5.2-8.2" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.75" />
+            <g className="alive-blink">
+              <circle cx="21.8" cy="33.5" r="2.5" fill="#23213A" />
+              <circle cx="22.6" cy="32.7" r="0.85" fill="#FFFFFF" />
+              <circle cx="32.2" cy="33.5" r="2.5" fill="#23213A" />
+              <circle cx="33" cy="32.7" r="0.85" fill="#FFFFFF" />
+            </g>
+            <ellipse cx="18.2" cy="37.2" rx="2.3" ry="1.2" fill="#E57399" opacity="0.65" />
+            <ellipse cx="35.8" cy="37.2" rx="2.3" ry="1.2" fill="#E57399" opacity="0.65" />
+            <path d="M24.6 37.6c1.3 1.6 3.5 1.6 4.8 0" stroke="#23213A" strokeWidth="2" strokeLinecap="round" />
+          </g>
+        </svg>
+      );
+
+    case 'vitality':
+      return (
+        <svg width={size} height={size} viewBox="0 0 56 56" fill="none" className="alive-buddy shrink-0" style={style} aria-hidden="true">
+          {/* Floating energy spark */}
+          <path
+            d="M42 9l1.8 4.2L48 15l-4.2 1.8L42 21l-1.8-4.2L36 15l4.2-1.8L42 9z"
+            fill="#FFE07D"
+            stroke="#23213A"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+            className="alive-coin-float"
+          />
+          {/* Rounded vitality shield body */}
+          <rect x="8" y="13" width="36" height="34" rx="12" fill="#A9DFD4" stroke="#23213A" strokeWidth="2.3" />
+          {/* Chest lightning crest */}
+          <path d="M27.2 17.5 23.4 23h3l-1 4.2 3.8-5.5h-3l1-4.2z" fill="#FFE07D" stroke="#23213A" strokeWidth="1.5" strokeLinejoin="round" />
+          {/* Confident cheerful face */}
+          <g className="alive-face-bob">
+            <g className="alive-blink">
+              <circle cx="20" cy="33" r="2.5" fill="#23213A" />
+              <circle cx="20.8" cy="32.2" r="0.85" fill="#FFFFFF" />
+              <circle cx="32" cy="33" r="2.5" fill="#23213A" />
+              <circle cx="32.8" cy="32.2" r="0.85" fill="#FFFFFF" />
+            </g>
+            <ellipse cx="16.2" cy="36.6" rx="2.2" ry="1.2" fill="#4DB6AC" opacity="0.6" />
+            <ellipse cx="35.8" cy="36.6" rx="2.2" ry="1.2" fill="#4DB6AC" opacity="0.6" />
+            <path d="M23.2 36.8c1.5 1.8 4.1 1.8 5.6 0" stroke="#23213A" strokeWidth="2" strokeLinecap="round" />
+          </g>
         </svg>
       );
 

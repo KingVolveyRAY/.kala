@@ -7,6 +7,7 @@ import {
   Calendar,
   CheckSquare,
   Clock,
+  Droplets,
   FileText,
   Home,
   Lock,
@@ -16,8 +17,10 @@ import {
   Settings,
   Sun,
   Wallet,
+  Zap,
 } from 'lucide-react';
 import { db } from '@/lib/db';
+import type { FeaturePreferences } from '@/lib/preferences';
 import type { QuickRecordType } from './QuickRecordModal';
 
 interface CommandPaletteProps {
@@ -26,6 +29,7 @@ interface CommandPaletteProps {
   onOpenQuickRecord: (type?: QuickRecordType) => void;
   isDark: boolean;
   onToggleTheme: () => void;
+  featurePrefs: FeaturePreferences;
 }
 
 const ROUTES = [
@@ -47,6 +51,7 @@ export function CommandPalette({
   onOpenQuickRecord,
   isDark,
   onToggleTheme,
+  featurePrefs,
 }: CommandPaletteProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -64,9 +69,22 @@ export function CommandPalette({
 
   const q = query.trim().toLowerCase();
 
+  const availableRoutes = useMemo(
+    () => [
+      ...ROUTES,
+      ...(featurePrefs.enableMenstrualCalendar
+        ? [{ label: 'Kalender Menstruasi & Siklus', path: '/siklus', icon: Droplets, group: 'Navigasi' }]
+        : []),
+      ...(featurePrefs.enableVitalityTracker
+        ? [{ label: 'Vitalitas & Latihan', path: '/vitalitas', icon: Zap, group: 'Navigasi' }]
+        : []),
+    ],
+    [featurePrefs.enableMenstrualCalendar, featurePrefs.enableVitalityTracker]
+  );
+
   const filteredRoutes = useMemo(
-    () => ROUTES.filter((r) => !q || r.label.toLowerCase().includes(q)),
-    [q]
+    () => availableRoutes.filter((r) => !q || r.label.toLowerCase().includes(q)),
+    [availableRoutes, q]
   );
 
   const matchedNotes = useMemo(

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Download, LogOut, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Download, LogOut, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import type { GenderPreference } from '@shared/schemas';
+import { AliveNavIcon } from '@/components/AliveIcons';
 import { api } from '@/lib/api';
 import { db } from '@/lib/db';
 import { downloadJsonBackup } from '@/lib/csv';
+import { saveFeaturePreferences, useFeaturePreferences } from '@/lib/preferences';
 import {
   logoutAccount,
   switchToPreviewMode,
@@ -25,12 +28,33 @@ export default function PengaturanPage({
   onChangeTheme,
 }: PengaturanPageProps) {
   const navigate = useNavigate();
+  const featurePrefs = useFeaturePreferences(sync);
   const [name, setName] = useState(sync.user?.name || '');
   const [timezone, setTimezone] = useState(sync.user?.timezone || 'Asia/Jakarta');
   const [message, setMessage] = useState<string | null>(null);
   const [logoutWarning, setLogoutWarning] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const handleUpdateFeaturePrefs = async (
+    patch: {
+      gender?: GenderPreference;
+      enableMenstrualCalendar?: boolean;
+      enableVitalityTracker?: boolean;
+    },
+    feedback: string
+  ) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await saveFeaturePreferences(sync, patch);
+      setMessage(feedback);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Gagal memperbarui preferensi modul.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,6 +92,8 @@ export default function PengaturanPage({
           books,
           readingLogs,
           importantInfos,
+          menstrualLogs,
+          vitalityLogs,
         ] = await Promise.all([
           db.categories.toArray(),
           db.transactions.toArray(),
@@ -81,6 +107,8 @@ export default function PengaturanPage({
           db.books.toArray(),
           db.readingLogs.toArray(),
           db.importantInfos.toArray(),
+          db.menstrualLogs.toArray(),
+          db.vitalityLogs.toArray(),
         ]);
         downloadJsonBackup(
           {
@@ -99,6 +127,8 @@ export default function PengaturanPage({
               books,
               readingLogs,
               importantInfos,
+              menstrualLogs,
+              vitalityLogs,
             },
           },
           `kala-local-backup-${new Date().toISOString().slice(0, 10)}.json`
@@ -233,6 +263,237 @@ export default function PengaturanPage({
             </div>
           </form>
         )}
+      </section>
+
+      {/* Opt-in Special Health & Wellness Modules */}
+      <section className="kala-card p-5 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
+            Modul Khusus &amp; Profil Kesehatan
+          </h2>
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+            Modul ini tersembunyi secara bawaan agar beranda tetap rapi dan nyaman untuk semua pengguna. Aktifkan
+            hanya fitur yang kamu butuhkan.
+          </p>
+        </div>
+
+        {/* Profile Selector */}
+        <div className="space-y-1.5">
+          <span className="text-xs font-medium" style={{ color: 'var(--secondary)' }}>
+            Preferensi profil
+          </span>
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                { id: 'unspecified', label: 'Standar' },
+                { id: 'female', label: 'Perempuan' },
+                { id: 'male', label: 'Laki-laki' },
+              ] as const
+            ).map((opt) => {
+              const active = featurePrefs.gender === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void handleUpdateFeaturePrefs(
+                      {
+                        gender: opt.id,
+                        ...(opt.id === 'female' ? { enableMenstrualCalendar: true } : {}),
+                        ...(opt.id === 'male' ? { enableVitalityTracker: true } : {}),
+                      },
+                      opt.id === 'female'
+                        ? 'Profil Perempuan dipilih & Kalender Menstruasi diaktifkan.'
+                        : opt.id === 'male'
+                          ? 'Profil Laki-laki dipilih & Vitalitas & Latihan diaktifkan.'
+                          : 'Preferensi profil diubah ke Standar.'
+                    )
+                  }
+                  className="kala-interactive h-10 px-3 rounded-xl border text-xs font-medium cursor-pointer disabled:opacity-50"
+                  style={{
+                    backgroundColor: active ? 'var(--primary)' : 'var(--raised)',
+                    borderColor: active ? 'var(--primary)' : 'var(--border)',
+                    color: active ? 'var(--on-primary)' : 'var(--ink)',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Independent Module Toggles */}
+        <div className="space-y-2.5 pt-1">
+          {/* Menstrual Calendar Toggle */}
+          <div
+            className="rounded-xl border p-3.5 flex items-center justify-between gap-3"
+            style={{
+              backgroundColor: featurePrefs.enableMenstrualCalendar ? 'var(--mod-siklus-bg)' : 'var(--raised)',
+              borderColor: featurePrefs.enableMenstrualCalendar ? 'var(--mod-siklus-border)' : 'var(--border)',
+            }}
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="mt-0.5 shrink-0">
+                <AliveNavIcon id="siklus" active={featurePrefs.enableMenstrualCalendar} size={24} />
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="text-sm font-medium"
+                    style={{
+                      color: featurePrefs.enableMenstrualCalendar ? 'var(--mod-siklus-ink)' : 'var(--ink)',
+                    }}
+                  >
+                    Kalender Menstruasi
+                  </span>
+                  <span
+                    className="text-[10px] px-1.5 py-0.5 rounded-md font-medium"
+                    style={{
+                      backgroundColor: 'var(--surface)',
+                      color: 'var(--mod-siklus-dot)',
+                    }}
+                  >
+                    Khusus Perempuan
+                  </span>
+                </div>
+                <p
+                  className="text-xs leading-relaxed"
+                  style={{
+                    color: featurePrefs.enableMenstrualCalendar ? 'var(--mod-siklus-ink)' : 'var(--secondary)',
+                    opacity: featurePrefs.enableMenstrualCalendar ? 0.9 : 1,
+                  }}
+                >
+                  Catat tanggal haid, intensitas aliran, gejala, mood, fase harian, dan prediksi siklus otomatis.
+                </p>
+                {featurePrefs.enableMenstrualCalendar && (
+                  <Link
+                    to="/siklus"
+                    className="inline-flex items-center gap-1 text-xs font-medium pt-1 underline"
+                    style={{ color: 'var(--mod-siklus-ink)' }}
+                  >
+                    <span>Buka Kalender Menstruasi</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={featurePrefs.enableMenstrualCalendar}
+              aria-label="Aktifkan Kalender Menstruasi"
+              disabled={busy}
+              onClick={() =>
+                void handleUpdateFeaturePrefs(
+                  { enableMenstrualCalendar: !featurePrefs.enableMenstrualCalendar },
+                  !featurePrefs.enableMenstrualCalendar
+                    ? 'Kalender Menstruasi diaktifkan di navigasi & beranda.'
+                    : 'Kalender Menstruasi disembunyikan dari navigasi & beranda.'
+                )
+              }
+              className="relative w-12 h-7 rounded-full shrink-0 cursor-pointer transition-colors duration-200 disabled:opacity-50"
+              style={{
+                backgroundColor: featurePrefs.enableMenstrualCalendar
+                  ? 'var(--mod-siklus-dot)'
+                  : 'var(--border-strong)',
+              }}
+            >
+              <span
+                className="block w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200"
+                style={{
+                  transform: featurePrefs.enableMenstrualCalendar ? 'translateX(24px)' : 'translateX(4px)',
+                }}
+              />
+            </button>
+          </div>
+
+          {/* Vitality & Strength Tracker Toggle */}
+          <div
+            className="rounded-xl border p-3.5 flex items-center justify-between gap-3"
+            style={{
+              backgroundColor: featurePrefs.enableVitalityTracker ? 'var(--mod-vitalitas-bg)' : 'var(--raised)',
+              borderColor: featurePrefs.enableVitalityTracker ? 'var(--mod-vitalitas-border)' : 'var(--border)',
+            }}
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="mt-0.5 shrink-0">
+                <AliveNavIcon id="vitalitas" active={featurePrefs.enableVitalityTracker} size={24} />
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="text-sm font-medium"
+                    style={{
+                      color: featurePrefs.enableVitalityTracker ? 'var(--mod-vitalitas-ink)' : 'var(--ink)',
+                    }}
+                  >
+                    Vitalitas &amp; Latihan
+                  </span>
+                  <span
+                    className="text-[10px] px-1.5 py-0.5 rounded-md font-medium"
+                    style={{
+                      backgroundColor: 'var(--surface)',
+                      color: 'var(--mod-vitalitas-dot)',
+                    }}
+                  >
+                    Khusus Laki-laki
+                  </span>
+                </div>
+                <p
+                  className="text-xs leading-relaxed"
+                  style={{
+                    color: featurePrefs.enableVitalityTracker ? 'var(--mod-vitalitas-ink)' : 'var(--secondary)',
+                    opacity: featurePrefs.enableVitalityTracker ? 0.9 : 1,
+                  }}
+                >
+                  Pantau skor energi harian, durasi tidur, hidrasi 2L, fokus latihan kekuatan, PR, dan pemulihan otot.
+                </p>
+                {featurePrefs.enableVitalityTracker && (
+                  <Link
+                    to="/vitalitas"
+                    className="inline-flex items-center gap-1 text-xs font-medium pt-1 underline"
+                    style={{ color: 'var(--mod-vitalitas-ink)' }}
+                  >
+                    <span>Buka Vitalitas &amp; Latihan</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={featurePrefs.enableVitalityTracker}
+              aria-label="Aktifkan Vitalitas dan Latihan"
+              disabled={busy}
+              onClick={() =>
+                void handleUpdateFeaturePrefs(
+                  { enableVitalityTracker: !featurePrefs.enableVitalityTracker },
+                  !featurePrefs.enableVitalityTracker
+                    ? 'Vitalitas & Latihan diaktifkan di navigasi & beranda.'
+                    : 'Vitalitas & Latihan disembunyikan dari navigasi & beranda.'
+                )
+              }
+              className="relative w-12 h-7 rounded-full shrink-0 cursor-pointer transition-colors duration-200 disabled:opacity-50"
+              style={{
+                backgroundColor: featurePrefs.enableVitalityTracker
+                  ? 'var(--mod-vitalitas-dot)'
+                  : 'var(--border-strong)',
+              }}
+            >
+              <span
+                className="block w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200"
+                style={{
+                  transform: featurePrefs.enableVitalityTracker ? 'translateX(24px)' : 'translateX(4px)',
+                }}
+              />
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* Theme Appearance */}

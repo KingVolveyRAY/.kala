@@ -182,6 +182,7 @@ export async function logoutAccount(): Promise<void> {
     // Still wipe local device data per PRD 6.1
   }
   await seedPreviewData();
+  await db.meta.delete('featurePrefs');
   state = {
     mode: 'preview',
     user: null,
@@ -386,6 +387,8 @@ export async function syncNow(): Promise<void> {
           db.books,
           db.readingLogs,
           db.importantInfos,
+          db.menstrualLogs,
+          db.vitalityLogs,
           db.meta,
         ],
         async () => {
@@ -402,6 +405,8 @@ export async function syncNow(): Promise<void> {
           if (ch.book.length) await db.books.bulkPut(ch.book);
           if (ch.readingLog.length) await db.readingLogs.bulkPut(ch.readingLog);
           if (ch.importantInfo.length) await db.importantInfos.bulkPut(ch.importantInfo);
+          if (ch.menstrualLog?.length) await db.menstrualLogs.bulkPut(ch.menstrualLog);
+          if (ch.vitalityLog?.length) await db.vitalityLogs.bulkPut(ch.vitalityLog);
           await db.meta.put({ key: 'cursor', value: pulled.cursor });
           await db.meta.put({ key: 'lastSyncedAt', value: pulled.cursor });
         }

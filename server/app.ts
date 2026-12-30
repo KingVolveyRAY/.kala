@@ -18,7 +18,40 @@ import {
   registerSchema,
   syncPushSchema,
   updateProfileSchema,
+  type GenderPreference,
 } from '../shared/schemas.js';
+
+const USER_SELECT = {
+  id: true,
+  email: true,
+  name: true,
+  timezone: true,
+  gender: true,
+  enableMenstrualCalendar: true,
+  enableVitalityTracker: true,
+} as const;
+
+function serializeUser(u: {
+  id: string;
+  email: string;
+  name: string;
+  timezone: string;
+  gender: string;
+  enableMenstrualCalendar: boolean;
+  enableVitalityTracker: boolean;
+}) {
+  const gender: GenderPreference =
+    u.gender === 'female' || u.gender === 'male' ? u.gender : 'unspecified';
+  return {
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    timezone: u.timezone,
+    gender,
+    enableMenstrualCalendar: Boolean(u.enableMenstrualCalendar),
+    enableVitalityTracker: Boolean(u.enableVitalityTracker),
+  };
+}
 
 const DEFAULT_CATEGORIES = [
   { name: 'Makanan', type: 'expense', icon: 'utensils' },
@@ -82,8 +115,11 @@ app.post('/auth/register', async (c) => {
           name: parsed.data.name,
           passwordHash,
           timezone: parsed.data.timezone,
+          gender: parsed.data.gender,
+          enableMenstrualCalendar: parsed.data.enableMenstrualCalendar,
+          enableVitalityTracker: parsed.data.enableVitalityTracker,
         },
-        select: { id: true, email: true, name: true, timezone: true },
+        select: USER_SELECT,
       });
 
       await tx.category.createMany({
@@ -109,7 +145,7 @@ app.post('/auth/register', async (c) => {
 
     issueSessionCookies(c, user.id);
     metric('kala.auth.register', 1, { outcome: 'success' });
-    return c.json({ user }, 201);
+    return c.json({ user: serializeUser(user) }, 201);
   } catch (err) {
     console.error('[auth/register] failed:', err instanceof Error ? err.message : 'unknown');
     metric('kala.auth.register', 1, { outcome: 'error' });
@@ -138,7 +174,7 @@ app.post('/auth/login', async (c) => {
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email },
-      select: { id: true, email: true, name: true, timezone: true, passwordHash: true, deletedAt: true },
+      select: { ...USER_SELECT, passwordHash: true, deletedAt: true },
     });
 
     if (!user || user.deletedAt || !user.passwordHash || !verifyPassword(parsed.data.password, user.passwordHash)) {
@@ -149,12 +185,7 @@ app.post('/auth/login', async (c) => {
     issueSessionCookies(c, user.id);
     metric('kala.auth.login', 1, { outcome: 'success' });
     return c.json({
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        timezone: user.timezone,
-      },
+      user: serializeUser(user),
     });
   } catch (err) {
     console.error('[auth/login] failed:', err instanceof Error ? err.message : 'unknown');
@@ -172,14 +203,14 @@ app.post('/auth/refresh', async (c) => {
   const prisma = getPrisma();
   const user = await prisma.user.findFirst({
     where: { id: userId, deletedAt: null },
-    select: { id: true, email: true, name: true, timezone: true },
+    select: USER_SELECT,
   });
   if (!user) {
     clearSessionCookies(c);
     return c.json({ error: 'Pengguna tidak ditemukan' }, 401);
   }
   issueSessionCookies(c, user.id);
-  return c.json({ user });
+  return c.json({ user: serializeUser(user) });
 });
 
 app.post('/auth/logout', (c) => {
@@ -194,13 +225,13 @@ app.get('/auth/session', async (c) => {
   const prisma = getPrisma();
   const user = await prisma.user.findFirst({
     where: { id: userId, deletedAt: null },
-    select: { id: true, email: true, name: true, timezone: true },
+    select: USER_SELECT,
   });
   if (!user) {
     clearSessionCookies(c);
     return c.json({ user: null });
   }
-  return c.json({ user });
+  return c.json({ user: serializeUser(user) });
 });
 
 app.get('/me', async (c) => {
@@ -210,13 +241,13 @@ app.get('/me', async (c) => {
   const prisma = getPrisma();
   const user = await prisma.user.findFirst({
     where: { id: userId, deletedAt: null },
-    select: { id: true, email: true, name: true, timezone: true },
+    select: USER_SELECT,
   });
   if (!user) {
     clearSessionCookies(c);
     return c.json({ error: 'Akun tidak ditemukan' }, 401);
   }
-  return c.json({ user });
+  return c.json({ user: serializeUser(user) });
 });
 
 app.patch('/me', async (c) => {
@@ -233,13 +264,20 @@ app.patch('/me', async (c) => {
   const user = await prisma.user.update({
     where: { id: userId },
     data: {
-      ...(parsed.data.name ? { name: parsed.data.name } : {}),
-      ...(parsed.data.timezone ? { timezone: parsed.data.timezone } : {}),
+      ...(parsed.data.name !== undefined ? { name: parsed.data.name } : {}),
+      ...(parsed.data.timezone !== undefined ? { timezone: parsed.data.timezone } : {}),
+      ...(parsed.data.gender !== undefined ? { gender: parsed.data.gender } : {}),
+      ...(parsed.data.enableMenstrualCalendar !== undefined
+        ? { enableMenstrualCalendar: parsed.data.enableMenstrualCalendar }
+        : {}),
+      ...(parsed.data.enableVitalityTracker !== undefined
+        ? { enableVitalityTracker: parsed.data.enableVitalityTracker }
+        : {}),
     },
-    select: { id: true, email: true, name: true, timezone: true },
+    select: USER_SELECT,
   });
 
-  return c.json({ user });
+  return c.json({ user: serializeUser(user) });
 });
 
 app.delete('/me', async (c) => {

@@ -9,12 +9,18 @@ export const timeStringSchema = z
   .nullable()
   .optional();
 
+export const genderPreferenceSchema = z.enum(['unspecified', 'female', 'male']);
+export type GenderPreference = z.infer<typeof genderPreferenceSchema>;
+
 // --- Auth & User ---
 export const registerSchema = z.object({
   email: z.string().trim().email('Email tidak valid').max(120).toLowerCase(),
   name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(80),
   password: z.string().min(8, 'Kata sandi minimal 8 karakter').max(128),
   timezone: z.string().min(1).max(60).optional().default('Asia/Jakarta'),
+  gender: genderPreferenceSchema.optional().default('unspecified'),
+  enableMenstrualCalendar: z.boolean().optional().default(false),
+  enableVitalityTracker: z.boolean().optional().default(false),
 });
 
 export const loginSchema = z.object({
@@ -25,6 +31,9 @@ export const loginSchema = z.object({
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(80).optional(),
   timezone: z.string().trim().min(1).max(60).optional(),
+  gender: genderPreferenceSchema.optional(),
+  enableMenstrualCalendar: z.boolean().optional(),
+  enableVitalityTracker: z.boolean().optional(),
 });
 
 // --- Base sync fields ---
@@ -139,6 +148,30 @@ export const importantInfoSchema = z.object({
   salt: z.string().min(1).max(200),
 });
 
+export const menstrualFlowSchema = z.enum(['spotting', 'light', 'medium', 'heavy']);
+export type MenstrualFlow = z.infer<typeof menstrualFlowSchema>;
+
+export const menstrualLogSchema = z.object({
+  ...baseEntityFields,
+  date: dateStringSchema,
+  flow: menstrualFlowSchema.default('medium'),
+  symptoms: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+  mood: z.string().trim().min(1).max(30).default('tenang'),
+  note: z.string().max(400).default(''),
+});
+
+export const vitalityLogSchema = z.object({
+  ...baseEntityFields,
+  date: dateStringSchema,
+  energyLevel: z.number().int().min(1).max(5).default(3),
+  sleepMinutes: z.number().int().min(0).max(1440).default(450),
+  waterGlasses: z.number().int().min(0).max(30).default(0),
+  recoveryScore: z.number().int().min(1).max(5).default(3),
+  trainingFocus: z.string().max(60).default(''),
+  prHighlight: z.string().max(160).default(''),
+  note: z.string().max(400).default(''),
+});
+
 export const pushSubscribeSchema = z.object({
   endpoint: z.string().url().max(2000),
   keys: z.object({
@@ -160,6 +193,8 @@ export const syncEntityNameSchema = z.enum([
   'book',
   'readingLog',
   'importantInfo',
+  'menstrualLog',
+  'vitalityLog',
 ]);
 
 export type SyncEntityName = z.infer<typeof syncEntityNameSchema>;
@@ -188,6 +223,8 @@ export type HabitLogRecord = z.infer<typeof habitLogSchema> & { createdAt: strin
 export type BookRecord = z.infer<typeof bookSchema> & { createdAt: string; updatedAt: string; deletedAt: string | null };
 export type ReadingLogRecord = z.infer<typeof readingLogSchema> & { createdAt: string; updatedAt: string; deletedAt: string | null };
 export type ImportantInfoRecord = z.infer<typeof importantInfoSchema> & { createdAt: string; updatedAt: string; deletedAt: string | null };
+export type MenstrualLogRecord = z.infer<typeof menstrualLogSchema> & { createdAt: string; updatedAt: string; deletedAt: string | null };
+export type VitalityLogRecord = z.infer<typeof vitalityLogSchema> & { createdAt: string; updatedAt: string; deletedAt: string | null };
 
 export type SyncMutation = z.infer<typeof syncMutationSchema>;
 
@@ -196,6 +233,9 @@ export interface UserProfile {
   email: string;
   name: string;
   timezone: string;
+  gender: GenderPreference;
+  enableMenstrualCalendar: boolean;
+  enableVitalityTracker: boolean;
 }
 
 export interface SyncPullPayload {
@@ -213,5 +253,7 @@ export interface SyncPullPayload {
     book: BookRecord[];
     readingLog: ReadingLogRecord[];
     importantInfo: ImportantInfoRecord[];
+    menstrualLog: MenstrualLogRecord[];
+    vitalityLog: VitalityLogRecord[];
   };
 }

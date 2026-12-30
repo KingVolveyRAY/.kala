@@ -7,10 +7,12 @@ import type {
   HabitLogRecord,
   HabitRecord,
   ImportantInfoRecord,
+  MenstrualLogRecord,
   NoteRecord,
   ReadingLogRecord,
   SyncEntityName,
   TransactionRecord,
+  VitalityLogRecord,
   WorkoutGoalRecord,
   WorkoutRecord,
 } from '@shared/schemas';
@@ -42,6 +44,8 @@ class KalaDatabase extends Dexie {
   books!: EntityTable<BookRecord, 'id'>;
   readingLogs!: EntityTable<ReadingLogRecord, 'id'>;
   importantInfos!: EntityTable<ImportantInfoRecord, 'id'>;
+  menstrualLogs!: EntityTable<MenstrualLogRecord, 'id'>;
+  vitalityLogs!: EntityTable<VitalityLogRecord, 'id'>;
   outbox!: EntityTable<OutboxMutation, 'mutationId'>;
   meta!: EntityTable<MetaItem, 'key'>;
 
@@ -60,6 +64,24 @@ class KalaDatabase extends Dexie {
       books: 'id, status, updatedAt, deletedAt',
       readingLogs: 'id, bookId, date, updatedAt, deletedAt',
       importantInfos: 'id, updatedAt, deletedAt',
+      outbox: 'mutationId, entity, createdAt',
+      meta: 'key',
+    });
+    this.version(2).stores({
+      categories: 'id, type, updatedAt, deletedAt',
+      transactions: 'id, date, type, categoryId, updatedAt, deletedAt',
+      budgets: 'id, month, categoryId, updatedAt, deletedAt',
+      workouts: 'id, date, updatedAt, deletedAt',
+      workoutGoals: 'id, updatedAt, deletedAt',
+      events: 'id, startAt, updatedAt, deletedAt',
+      notes: 'id, pinned, archived, updatedAt, deletedAt',
+      habits: 'id, updatedAt, deletedAt',
+      habitLogs: 'id, habitId, date, [habitId+date], updatedAt, deletedAt',
+      books: 'id, status, updatedAt, deletedAt',
+      readingLogs: 'id, bookId, date, updatedAt, deletedAt',
+      importantInfos: 'id, updatedAt, deletedAt',
+      menstrualLogs: 'id, date, updatedAt, deletedAt',
+      vitalityLogs: 'id, date, updatedAt, deletedAt',
       outbox: 'mutationId, entity, createdAt',
       meta: 'key',
     });
@@ -94,6 +116,10 @@ export function getEntityTable(entity: SyncEntityName) {
       return db.readingLogs;
     case 'importantInfo':
       return db.importantInfos;
+    case 'menstrualLog':
+      return db.menstrualLogs;
+    case 'vitalityLog':
+      return db.vitalityLogs;
   }
 }
 
@@ -113,6 +139,8 @@ export async function clearAllEntityTables(): Promise<void> {
       db.books,
       db.readingLogs,
       db.importantInfos,
+      db.menstrualLogs,
+      db.vitalityLogs,
       db.outbox,
     ],
     async () => {
@@ -129,6 +157,8 @@ export async function clearAllEntityTables(): Promise<void> {
         db.books.clear(),
         db.readingLogs.clear(),
         db.importantInfos.clear(),
+        db.menstrualLogs.clear(),
+        db.vitalityLogs.clear(),
         db.outbox.clear(),
       ]);
     }

@@ -73,6 +73,17 @@
   --mod-catatan-ink: #57296d;
   --mod-catatan-dot: #8949a8;
 
+  /* Opt-in Private Special Modules (WCAG AA Warm Paper) */
+  --mod-siklus-bg: #fdecf0;
+  --mod-siklus-border: #f8cbd6;
+  --mod-siklus-ink: #7a243b;
+  --mod-siklus-dot: #c94a6a;
+
+  --mod-vitalitas-bg: #e6f4f1;
+  --mod-vitalitas-border: #bfe4dc;
+  --mod-vitalitas-ink: #154f47;
+  --mod-vitalitas-dot: #228577;
+
   /* Geometry, Shadow & Motion */
   --radius-card: 16px;
   --radius-control: 12px;
@@ -139,6 +150,16 @@
   --mod-catatan-border: #3a2b45;
   --mod-catatan-ink: #e4caf2;
   --mod-catatan-dot: #ba85d9;
+
+  --mod-siklus-bg: #2b1b20;
+  --mod-siklus-border: #472932;
+  --mod-siklus-ink: #f7c6d2;
+  --mod-siklus-dot: #e87b97;
+
+  --mod-vitalitas-bg: #162624;
+  --mod-vitalitas-border: #25403c;
+  --mod-vitalitas-ink: #b2e8df;
+  --mod-vitalitas-dot: #4cc2b0;
 
   --shadow-sm: none;
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.35);
