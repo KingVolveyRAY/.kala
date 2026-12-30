@@ -17,8 +17,11 @@ build/
 *.key
 *.p12
 *secret*
-*token*
+*.token
+*token*.json
+*token*.txt
 *credential*
+!src/styles/tokens.css
 mcp_config.json
 
 # Local Agent & IDE folders

@@ -1,0 +1,145 @@
+/* ==========================================================================
+   .kala Design Tokens — Opsi A: Kertas & Waktu (Warm Editorial Paper)
+   3-Layer Architecture: Primitive -> Semantic -> Module/Component
+   WCAG AA contrast (>= 4.5:1 body text, >= 3:1 UI controls)
+   ========================================================================== */
+
+:root {
+  /* Layer 1: Primitives */
+  --p-paper-50: #faf7f2;
+  --p-paper-100: #f4efe6;
+  --p-paper-200: #ede5d8;
+  --p-white: #ffffff;
+  --p-ink-900: #23213a;
+  --p-ink-700: #4c4963;
+  --p-ink-500: #6b6882;
+  --p-indigo-600: #4f46a5;
+  --p-indigo-700: #413891;
+  --p-indigo-50: #eef0ff;
+
+  /* Layer 2: Semantic (Light Mode — Warm Paper) */
+  --bg: var(--p-paper-50);
+  --sidebar: var(--p-paper-100);
+  --surface: var(--p-white);
+  --raised: #f2ece2;
+  --border: rgba(35, 33, 58, 0.09);
+  --border-strong: rgba(35, 33, 58, 0.16);
+  --ink: var(--p-ink-900);
+  --secondary: var(--p-ink-700);
+  --muted: var(--p-ink-500);
+  --primary: var(--p-indigo-600);
+  --primary-hover: var(--p-indigo-700);
+  --on-primary: #ffffff;
+  --dock-bg: #23213a;
+  --dock-fg: #faf7f2;
+  --focus-ring: rgba(79, 70, 165, 0.35);
+
+  /* Semantic Status */
+  --positive: #15803d;
+  --positive-bg: #e6f5e9;
+  --warning: #a16207;
+  --warning-bg: #fdf4d7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+
+  /* Layer 3: Module Tokens (PRD Pastel Refined for WCAG AA) */
+  --mod-keuangan-bg: #e6f5e9;
+  --mod-keuangan-border: #c5e8cd;
+  --mod-keuangan-ink: #1b4d2e;
+  --mod-keuangan-dot: #2e7d4b;
+
+  --mod-olahraga-bg: #ffebe4;
+  --mod-olahraga-border: #ffc9b8;
+  --mod-olahraga-ink: #7f2f17;
+  --mod-olahraga-dot: #c95432;
+
+  --mod-buku-bg: #e9edff;
+  --mod-buku-border: #cbd5ff;
+  --mod-buku-ink: #2a3678;
+  --mod-buku-dot: #4f46a5;
+
+  --mod-habit-bg: #fdf4d7;
+  --mod-habit-border: #ffe4a1;
+  --mod-habit-ink: #6b4909;
+  --mod-habit-dot: #b88114;
+
+  --mod-agenda-bg: #e6f4fb;
+  --mod-agenda-border: #c3e6f5;
+  --mod-agenda-ink: #174c63;
+  --mod-agenda-dot: #2b7fa3;
+
+  --mod-catatan-bg: #f4e8fa;
+  --mod-catatan-border: #ebd3f5;
+  --mod-catatan-ink: #57296d;
+  --mod-catatan-dot: #8949a8;
+
+  /* Geometry, Shadow & Motion */
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(35, 33, 58, 0.05);
+  --shadow-float: 0 10px 28px rgba(35, 33, 58, 0.08);
+  --ease-kala: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dark {
+  --bg: #151412;
+  --sidebar: #11100e;
+  --surface: #1d1b18;
+  --raised: #262320;
+  --border: rgba(240, 234, 224, 0.09);
+  --border-strong: rgba(240, 234, 224, 0.17);
+  --ink: #f0eae0;
+  --secondary: #bbb3a7;
+  --muted: #989084;
+  --primary: #867ee8;
+  --primary-hover: #9a93f0;
+  --on-primary: #141320;
+  --dock-bg: #262320;
+  --dock-fg: #f0eae0;
+  --focus-ring: rgba(134, 126, 232, 0.4);
+
+  --positive: #4cc38a;
+  --positive-bg: #18291e;
+  --warning: #e5b84b;
+  --warning-bg: #2a2415;
+  --danger: #f06568;
+  --danger-bg: #2d1819;
+
+  --mod-keuangan-bg: #1a271e;
+  --mod-keuangan-border: #273d2d;
+  --mod-keuangan-ink: #b2e6be;
+  --mod-keuangan-dot: #5ec27b;
+
+  --mod-olahraga-bg: #2a1d19;
+  --mod-olahraga-border: #422b24;
+  --mod-olahraga-ink: #f8c5b3;
+  --mod-olahraga-dot: #e88363;
+
+  --mod-buku-bg: #1d2033;
+  --mod-buku-border: #2d3250;
+  --mod-buku-ink: #c6d0fc;
+  --mod-buku-dot: #8a98f0;
+
+  --mod-habit-bg: #292417;
+  --mod-habit-border: #403721;
+  --mod-habit-ink: #f5de9f;
+  --mod-habit-dot: #dfb552;
+
+  --mod-agenda-bg: #18252c;
+  --mod-agenda-border: #243a45;
+  --mod-agenda-ink: #b4e0f2;
+  --mod-agenda-dot: #61b4d8;
+
+  --mod-catatan-bg: #251c2b;
+  --mod-catatan-border: #3a2b45;
+  --mod-catatan-ink: #e4caf2;
+  --mod-catatan-dot: #ba85d9;
+
+  --shadow-sm: none;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
